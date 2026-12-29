@@ -564,8 +564,7 @@ function renderModePanel(){
  var p=$("modePanel");
  if(T.mode==="webcam"){
   p.innerHTML='<label class="checkrow"><input type="checkbox" id="consent" onchange="T.consent=this.checked;renderTrackBtns()"><span><b>Allow camera access for this session?</b><br><span class="small mut">Pose estimation runs locally in your browser; raw video is not uploaded or stored — only numeric movement measurements are saved.</span></span></label>'
-  +'<label class="checkrow"><input type="checkbox" id="blurChk" onchange="T.blur=this.checked"><span>Blur my face in the camera preview (privacy face blur).</span></label>'
-  +'<div class="note" style="margin-top:10px"><b>Test Camera</b> — camera not opening? Run this check: it tests permission, this page view, your cameras and a plain camera preview, without the pose model. <button class="btn ghost sm" style="margin-left:8px" onclick="testCamera()">Test Camera</button><div id="testOut" style="margin-top:8px"></div></div>';
+  +'<label class="checkrow"><input type="checkbox" id="blurChk" onchange="T.blur=this.checked"><span>Blur my face in the camera preview (privacy face blur).</span></label>';
  }else if(T.mode==="video"){
   p.innerHTML='<label class="fl" for="videoFile">Choose a recorded exercise video</label><input type="file" id="videoFile" accept="video/*" onchange="onVideoFile(this)">'
   +'<p class="small mut">The video is analysed locally in your browser and never uploaded. Sessions saved from a video are labelled “Recorded video”.</p>'
@@ -646,33 +645,6 @@ function cameraErrorHTML(name){
  else if(name==="unsupported")msg="<b>This browser does not support camera access.</b> Open this website in Chrome or Safari over HTTPS, or use Video File / Demo Mode.";
  else msg="<b>The camera could not be opened</b> ("+esc(name)+"). Check browser camera permission and try again.";
  return '<div class="err">'+msg+'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="setMode(\'video\')">Use Video File instead</button><button class="btn ghost sm" onclick="setMode(\'demo\')">Use Demo Mode</button></div></div>';
-}
-async function testCamera(){
- var out=$("testOut");out.innerHTML='<span class="small">Running checks…</span>';
- var rows=[];
- rows.push([location.protocol==="https:"||location.hostname==="localhost","Secure page (HTTPS): "+(location.protocol==="https:"?"Yes — camera is allowed on secure pages.":"This page is not HTTPS, so browsers block the camera. Open the deployed HTTPS website.")]);
- var embedded=false;try{embedded=window.self!==window.top;}catch(e){embedded=true;}
- rows.push([!embedded,embedded?"Embedded view: this page is inside another page, which controls camera permission and may block it. Open this website directly in a browser tab.":"Direct page view: this website is open top-level, so the browser can ask you for camera permission."]);
- var api=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
- rows.push([api,"Camera API available: "+(api?"Yes (navigator.mediaDevices.getUserMedia).":"No — use Chrome or Safari.")]);
- try{
-   if(navigator.permissions&&navigator.permissions.query){
-     var st=await navigator.permissions.query({name:"camera"});
-     rows.push([st.state!=="denied","Camera permission state: "+st.state+(st.state==="denied"?" — click the camera/lock icon in the address bar, set Camera to Allow, then reload.":".")]);
-   }
- }catch(e){}
- try{
-   var devs=await navigator.mediaDevices.enumerateDevices();
-   var cams=devs.filter(function(d){return d.kind==="videoinput";});
-   rows.push([cams.length>0,"Cameras detected: "+cams.length+" camera"+(cams.length===1?"":"s")+" (names appear after permission is granted)."]);
- }catch(e){}
- try{
-   var s=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
-   var vid=$("camVideo");vid.srcObject=s;await vid.play();$("viewPlaceholder").style.display="none";
-   rows.push([true,"Plain camera test: Passed — you should see yourself in the preview above. Tick “Allow camera access” and tap Start Camera to begin tracking."]);
-   setTimeout(function(){if(!T.running){s.getTracks().forEach(function(t){t.stop();});vid.srcObject=null;$("viewPlaceholder").style.display="";}},6000);
- }catch(e){rows.push([false,"Plain camera test: Failed — "+e.name+": "+e.message]);}
- out.innerHTML=rows.map(function(r){return '<div class="small" style="margin:5px 0"><span style="color:'+(r[0]?"var(--teal)":"var(--red)")+';font-weight:800">'+(r[0]?"✓":"✗")+"</span> "+esc(r[1])+"</div>";}).join("");
 }
 function onVideoFile(input){if(input.files&&input.files[0])toast("Video selected: "+input.files[0].name+" — tap Start Video Analysis.");}
 /* --- MediaPipe Pose (classic CDN build) --- */
