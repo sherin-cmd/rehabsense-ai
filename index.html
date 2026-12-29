@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b2a4a'/%3E%3Cpath d='M12 55h18l8-24 14 42 9-18h27' fill='none' stroke='%232dd4bf' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>RehabSense AI — Tele-Rehabilitation</title>
+<meta name="description" content="RehabSense AI: privacy-preserving, markerless fatigue tracking for tele-rehabilitation. On-device pose estimation, joint angles, range of motion and explainable fatigue reports.">
+<style>
+:root{--navy:#0b2a4a;--navy2:#123a63;--teal:#0d9488;--teal2:#14b8a6;--green:#e6f6f1;--bg:#f4f7f9;--card:#fff;--ink:#132433;--mut:#5d7183;--line:#dfe8ee;--amber:#b45309;--amberbg:#fef3c7;--red:#b91c1c;--redbg:#fef2f2;--radius:16px;--shadow:0 6px 24px rgba(11,42,74,.07)}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.5;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;min-height:40px}
+a{color:var(--teal);font-weight:600}
+h1{font-size:1.7rem;margin:.1em 0 .3em;letter-spacing:-.01em}h2{font-size:1.25rem;margin:.2em 0 .4em}h3{font-size:1.02rem;margin:.2em 0 .35em}
+.mut{color:var(--mut)}.small{font-size:.86rem}.tiny{font-size:.78rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:11px;padding:10px 18px;font-weight:650;background:var(--navy);color:#fff;text-decoration:none;transition:background .15s}
+.btn:hover{background:var(--navy2)}.btn.teal{background:var(--teal)}.btn.teal:hover{background:#0f766e}
+.btn.ghost{background:#fff;color:var(--navy);border-color:var(--line)}.btn.ghost:hover{background:var(--green)}
+.btn.danger{background:#fff;color:var(--red);border-color:#fecaca}.btn.sm{padding:7px 13px;min-height:38px;font-size:.9rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}.btn.block{width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.76rem;font-weight:700;letter-spacing:.02em}
+.b-low{background:#dcfce7;color:#166534}.b-mod{background:var(--amberbg);color:var(--amber)}.b-high{background:#fee2e2;color:var(--red)}
+.b-demo{background:var(--amberbg);color:var(--amber)}.b-real{background:var(--green);color:#0f766e}.b-navy{background:#e0ecf7;color:var(--navy)}
+label.fl{display:block;font-weight:650;margin:14px 0 6px;font-size:.92rem}
+input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);min-height:44px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal2);border-color:var(--teal2)}
+.err{background:var(--redbg);border:1px solid #fecaca;color:var(--red);border-radius:11px;padding:11px 14px;margin:12px 0;font-size:.92rem}
+.ok{background:var(--green);border:1px solid #a7e8d5;color:#0f766e;border-radius:11px;padding:11px 14px;margin:12px 0;font-size:.92rem}
+.note{background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:11px 14px;font-size:.9rem;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-weight:600;min-height:42px;color:var(--ink)}
+.chip.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+.seg{display:flex;background:#e8eff4;border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{flex:1;border:0;background:transparent;border-radius:9px;padding:9px 12px;font-weight:650;color:var(--mut);white-space:nowrap}
+.seg button.sel{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(11,42,74,.12)}
+/* Auth */
+.authwrap{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr}
+.authhero{background:linear-gradient(155deg,#08203a 0%,var(--navy) 55%,#0d4a4a 130%);color:#eaf4f2;padding:48px 52px;display:flex;flex-direction:column;justify-content:center}
+.authhero h1{font-size:2.5rem;line-height:1.12;color:#fff}
+.authhero p{color:#b9d2dc;font-size:1.05rem;max-width:34em}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.25rem;color:#fff}
+.brand .mark{width:44px;height:44px;border-radius:12px;background:rgba(45,212,191,.16);display:grid;place-items:center;flex:none}
+.brand small{display:block;font-size:.74rem;font-weight:600;color:#9fc3cf;letter-spacing:.08em;text-transform:uppercase}
+.herofeats{margin-top:30px;display:grid;gap:14px}
+.herofeats div{display:flex;gap:12px;align-items:flex-start;color:#d7e8ec}
+.herofeats b{color:#fff}
+.authmain{display:flex;align-items:flex-start;justify-content:center;padding:36px 22px;overflow-y:auto}
+.authbox{width:100%;max-width:520px}
+@media(max-width:860px){.authwrap{grid-template-columns:1fr}.authhero{padding:30px 24px 22px}.authhero h1{font-size:1.9rem}.herofeats{display:none}}
+.pwwrap{position:relative}.pwwrap button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mut);font-weight:650;font-size:.85rem;padding:6px 8px;min-height:36px}
+.checkrow{display:flex;gap:10px;align-items:flex-start;margin:12px 0;cursor:pointer}
+.checkrow input{width:20px;height:20px;margin-top:2px;accent-color:var(--teal);flex:none}
+/* App shell */
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:linear-gradient(180deg,#08203a,var(--navy) 70%,#0c3a3a 140%);color:#dbe9ef;padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.side .brand{padding:2px 8px 18px}
+.userchip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:12px 14px;margin-bottom:16px}
+.userchip b{color:#fff;display:block;overflow-wrap:anywhere}
+.navbtn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;background:transparent;color:#c3d6df;border-radius:11px;padding:11px 13px;font-weight:600;min-height:44px}
+.navbtn svg{flex:none}
+.navbtn:hover{background:rgba(255,255,255,.08);color:#fff}
+.navbtn.sel{background:var(--teal);color:#fff}
+.side .spacer{flex:1}
+.sidefoot{font-size:.78rem;color:#8fb0bd;padding:10px 8px 2px;line-height:1.45}
+.main{padding:26px 30px 60px;max-width:1180px;width:100%;margin:0 auto;min-width:0}
+.topbar{display:none}
+@media(max-width:860px){
+ .shell{grid-template-columns:1fr}
+ .side{position:fixed;inset:0 auto 0 0;width:272px;z-index:60;transform:translateX(-105%);transition:transform .25s;height:100dvh}
+ .side.open{transform:none;box-shadow:0 0 60px rgba(0,0,0,.4)}
+ .scrim{position:fixed;inset:0;background:rgba(8,25,40,.5);z-index:55}
+ .topbar{display:flex;align-items:center;gap:14px;background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;position:sticky;top:0;z-index:40}
+ .topbar b{font-size:1.08rem}
+ .burger{border:1.5px solid var(--line);background:#fff;border-radius:10px;width:44px;height:44px;display:grid;place-items:center}
+ .main{padding:18px 14px 70px}
+}
+.stat .lab{font-size:.76rem;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.stat .val{font-size:2rem;font-weight:800;line-height:1.15;color:var(--navy)}
+.rowline{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.rowline:last-child{border-bottom:0}
+.grow{flex:1;min-width:180px}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th{text-align:left;color:var(--mut);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;padding:8px 10px;border-bottom:1.5px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tblwrap{overflow-x:auto}
+@media(max-width:640px){.tblwrap table{min-width:0}th:nth-child(n+5),td:nth-child(n+5){display:none}}
+/* Tracking */
+.stage{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:1fr}}
+.viewbox{position:relative;background:#0a1c2e;border-radius:14px;overflow:hidden;aspect-ratio:4/3}
+.viewbox video,.viewbox canvas.layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.viewbox canvas.layer{pointer-events:none}
+.viewbox .placeholder{position:absolute;inset:0;display:grid;place-items:center;color:#9fc3cf;text-align:center;padding:24px}
+.guidebox{background:linear-gradient(180deg,#f2faf7,#e9f4f0);border:1px solid #cfe8dd;border-radius:14px;padding:12px;text-align:center}
+.guidebox canvas{width:100%;max-width:300px;height:auto}
+.cue{font-weight:800;color:var(--teal);font-size:1.05rem;min-height:1.5em}
+.metricgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:900px){.metricgrid{grid-template-columns:repeat(2,1fr)}}
+.metric{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 15px}
+.metric .lab{font-size:.72rem;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.metric .val{font-size:1.55rem;font-weight:800;color:var(--navy);line-height:1.2}
+.bar{height:10px;background:#e8eff4;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:var(--teal2);transition:width .4s}
+.bar.amber>i{background:#f59e0b}.bar.red>i{background:#ef4444}
+.comp{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;margin:7px 0;font-size:.9rem}
+@media(max-width:520px){.comp{grid-template-columns:112px 1fr 40px}}
+.excard{display:flex;flex-direction:column;gap:8px}
+.excard canvas{width:120px;height:150px;margin:0 auto}
+.modal{position:fixed;inset:0;background:rgba(8,25,40,.55);z-index:80;display:grid;place-items:start center;overflow-y:auto;padding:22px 14px}
+.modal .sheet{background:#fff;border-radius:18px;max-width:760px;width:100%;padding:26px;box-shadow:0 24px 70px rgba(0,0,0,.3)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;font-weight:650;z-index:100;box-shadow:0 12px 34px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+.footer{color:var(--mut);font-size:.85rem;text-align:center;padding:26px 10px 6px}
+.kv{display:grid;grid-template-columns:190px 1fr;gap:7px 16px;font-size:.95rem}
+.kv dt{color:var(--mut);font-weight:650}.kv dd{margin:0}
+@media(max-width:560px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}}
+@media print{.side,.topbar,.noprint{display:none!important}.shell{grid-template-columns:1fr}.main{padding:0}body{background:#fff}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="overlay"></div>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous"></script>
+<script>
+"use strict";
+/* ============ RehabSense AI — standalone tele-rehabilitation ============ */
+var DBKEY="rehabsense_ai_v1", CURKEY="rehabsense_ai_current";
+function loadDB(){try{var d=JSON.parse(localStorage.getItem(DBKEY));if(d&&d.users)return d;}catch(e){}return{users:[],sessions:[],reports:[],shares:[]};}
+function saveDB(){try{localStorage.setItem(DBKEY,JSON.stringify(DB));}catch(e){}}
+var DB=loadDB();
+function uid(p){return p+"-"+Math.random().toString(36).slice(2,8).toUpperCase()+Date.now().toString(36).slice(-3).toUpperCase();}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function $(id){return document.getElementById(id);}
+function fmtDate(ts){var d=new Date(ts);return d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});}
+function fmtDT(ts){var d=new Date(ts);return fmtDate(ts)+", "+d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});}
+function toast(msg){var t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove();},3400);}
+async function hashPw(pw){try{var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("rehabsense:"+pw));return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0");}).join("");}catch(e){var h=0;for(var i=0;i<pw.length;i++){h=(h*31+pw.charCodeAt(i))>>>0;}return "fallback-"+h;}}
+function currentUser(){var id=localStorage.getItem(CURKEY)||sessionStorage.getItem(CURKEY);if(!id)return null;return DB.users.find(function(u){return u.id===id;})||null;}
+function setCurrent(id,remember){localStorage.removeItem(CURKEY);sessionStorage.removeItem(CURKEY);if(id){(remember?localStorage:sessionStorage).setItem(CURKEY,id);}}
+function mySessions(uidv){return DB.sessions.filter(function(s){return s.patientId===uidv;}).sort(function(a,b){return b.startedAt-a.startedAt;});}
+function problemText(u){if(!u||!u.problemArea)return "Not specified";var t=u.problemArea;if(u.problemSide)t+=" · "+u.problemSide+" side";if(u.problemType)t+=" · "+u.problemType;return t;}
+function fatigueBadge(f){if(f==null)return '<span class="badge b-navy">Insufficient data</span>';var c=f<35?"b-low":f<65?"b-mod":"b-high";var l=f<35?"Low":f<65?"Moderate":"High";return '<span class="badge '+c+'">'+Math.round(f)+"/100 "+l+"</span>";}
+function modeBadge(s){if(s.mode==="demo")return '<span class="badge b-demo">DEMO DATA</span>';if(s.mode==="video")return '<span class="badge b-real">Recorded video</span>';return '<span class="badge b-real">Webcam</span>';}
+
+/* ============ Exercises ============ */
+var EXERCISES=[
+ {id:"shoulder-flexion",name:"Shoulder Flexion",group:"Upper limb",limb:"arm",kind:"shoulder",targetROM:120,refTempo:3.2,desc:"Raise your arm forward and up as high as comfortable, then lower it slowly.",steps:["Stand or sit facing the camera.","Keep your elbow straight and thumb pointing up.","Raise the arm forward to shoulder height or above.","Hold briefly, then lower slowly to your side."]},
+ {id:"shoulder-abduction",name:"Shoulder Abduction",group:"Upper limb",limb:"arm",kind:"shoulder",targetROM:120,refTempo:3.2,desc:"Raise your arm out to the side, away from your body, then lower it slowly.",steps:["Stand or sit facing the camera with space on both sides.","Keep your elbow straight, palm facing forward.","Raise the arm sideways as high as comfortable.","Hold briefly, then lower slowly."]},
+ {id:"elbow-flexion",name:"Elbow Flexion / Extension",group:"Upper limb",limb:"arm",kind:"elbow",targetROM:110,refTempo:2.6,desc:"Bend your elbow to bring your hand toward your shoulder, then straighten fully.",steps:["Keep your upper arm close to your body.","Bend the elbow, bringing your hand up toward your shoulder.","Hold briefly at the top.","Straighten the arm fully and repeat."]},
+ {id:"upper-reaching",name:"Upper-Limb Reaching",group:"Upper limb",limb:"arm",kind:"shoulder",targetROM:100,refTempo:3.0,desc:"Reach forward and upward, as if reaching for an object on a shelf.",steps:["Face the camera, feet shoulder-width apart.","Reach the arm forward and up.","Stretch gently at the top without leaning.","Return slowly to the start."]},
+ {id:"arm-assessment",name:"Arm Movement Assessment",group:"Upper limb",limb:"arm",kind:"shoulder",targetROM:110,refTempo:3.2,desc:"General arm movement assessment combining raise, hold and lower phases.",steps:["Face the camera so head, shoulders and hips are visible.","Raise the arm in a comfortable direction.","Hold, then lower with control.","Move at a steady, natural pace."]},
+ {id:"knee-flexion",name:"Knee Flexion & Extension",group:"Lower limb",limb:"leg",kind:"knee",targetROM:100,refTempo:3.0,desc:"Bend your knee, bringing your heel toward you, then straighten the leg fully.",steps:["Sit or stand side-on holding support if needed, full leg in frame.","Bend the knee slowly, heel moving toward you.","Hold briefly.","Straighten the leg fully and repeat."]},
+ {id:"hip-flexion",name:"Hip Flexion (Leg Raise)",group:"Lower limb",limb:"leg",kind:"hip",targetROM:70,refTempo:3.2,desc:"Raise your leg forward from the hip, keeping the knee as straight as comfortable.",steps:["Stand facing the camera holding support if needed.","Raise the leg forward from the hip.","Keep your trunk upright — do not lean back.","Lower slowly to the floor."]},
+ {id:"hip-abduction",name:"Hip Abduction (Side Leg Raise)",group:"Lower limb",limb:"leg",kind:"hipside",targetROM:35,refTempo:3.2,desc:"Move your leg out to the side, away from your body, then return slowly.",steps:["Stand facing the camera holding support if needed.","Move the leg sideways, toes pointing forward.","Keep hips level and trunk upright.","Return slowly without letting the foot rest fully."]},
+ {id:"leg-assessment",name:"Leg Movement Assessment",group:"Lower limb",limb:"leg",kind:"knee",targetROM:90,refTempo:3.2,desc:"General leg movement assessment combining bend, hold and straighten phases.",steps:["Make sure your full leg is visible in the frame.","Bend and straighten the leg at a natural pace.","Hold briefly at each end.","Use support for balance if needed."]}
+];
+function exById(id){return EXERCISES.find(function(e){return e.id===id;})||EXERCISES[0];}
+function recommendedGroup(u){if(!u)return "Upper limb";return (u.problemArea==="Leg"||u.problemArea==="Knee")?"Lower limb":"Upper limb";}
+function defaultExercise(u){return recommendedGroup(u)==="Lower limb"?"knee-flexion":"shoulder-abduction";}
+function defaultSide(u){return (u&&u.problemSide==="Left")?"left":"right";}
+
+/* ============ Icons ============ */
+function icon(name){var p={dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+cam:'<path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+ex:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8.5 12h7M3.5 9v6M20.5 9v6"/>',
+hist:'<path d="M4 12a8 8 0 1 1 2.3 5.6M4 20v-5h5"/><path d="M12 8v4.5l3 2"/>',
+rep:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',
+chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+shield:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1.2-3.4 3.6-5 6.5-5s5.3 1.6 6.5 5"/><path d="M16 5a3.5 3.5 0 0 1 0 6.6M18.5 15.4c1.7.7 2.7 2.2 3.4 4.6"/>',
+out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>',
+pulse:'<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>'};
+return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(p[name]||p.pulse)+"</svg>";}
+function brandHTML(){return '<div class="brand"><span class="mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2.5-7 4.5 14 2.5-7H22"/></svg></span><span>RehabSense AI<small>Tele-Rehabilitation</small></span></div>';}
+
+/* ============ Charts (SVG, no dependencies) ============ */
+function lineChart(points,color,label){
+ if(!points.length)return '<p class="mut small">No data yet — complete a session to see your trend.</p>';
+ var w=560,h=190,pad=34,max=Math.max.apply(null,points.map(function(p){return p.y;}).concat([10]))*1.15;
+ var step=points.length>1?(w-pad*2)/(points.length-1):0;
+ var coords=points.map(function(p,i){return [pad+i*step,h-28-(p.y/max)*(h-56)];});
+ var path=coords.map(function(c,i){return (i?"L":"M")+c[0].toFixed(1)+" "+c[1].toFixed(1);}).join(" ");
+ var dots=coords.map(function(c,i){return '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="4" fill="'+color+'"><title>'+esc(points[i].x)+": "+Math.round(points[i].y)+'</title></circle>';}).join("");
+ var labels=points.map(function(p,i){if(points.length>7&&i%Math.ceil(points.length/7))return "";return '<text x="'+coords[i][0]+'" y="'+(h-8)+'" font-size="10" fill="#5d7183" text-anchor="middle">'+esc(p.x)+"</text>";}).join("");
+ return '<svg viewBox="0 0 '+w+" "+h+'" style="width:100%;height:auto" role="img" aria-label="'+esc(label)+'"><line x1="'+pad+'" y1="'+(h-28)+'" x2="'+(w-pad)+'" y2="'+(h-28)+'" stroke="#dfe8ee"/><path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2.6" stroke-linejoin="round"/>'+dots+labels+"</svg>";
+}
+function barChart(points,color,label){
+ if(!points.length)return '<p class="mut small">No activity recorded yet.</p>';
+ var w=560,h=190,pad=34,max=Math.max.apply(null,points.map(function(p){return p.y;}).concat([1]));
+ var bw=(w-pad*2)/points.length;
+ var bars=points.map(function(p,i){var bh=(p.y/max)*(h-60);return '<rect x="'+(pad+i*bw+4)+'" y="'+(h-28-bh)+'" width="'+Math.max(6,bw-8)+'" height="'+bh+'" rx="4" fill="'+color+'"><title>'+esc(p.x)+": "+p.y+'</title></rect><text x="'+(pad+i*bw+bw/2)+'" y="'+(h-8)+'" font-size="10" fill="#5d7183" text-anchor="middle">'+esc(p.x)+'</text><text x="'+(pad+i*bw+bw/2)+'" y="'+(h-34-bh)+'" font-size="11" font-weight="700" fill="#0b2a4a" text-anchor="middle">'+(p.y||"")+"</text>";}).join("");
+ return '<svg viewBox="0 0 '+w+" "+h+'" style="width:100%;height:auto" role="img" aria-label="'+esc(label)+'"><line x1="'+pad+'" y1="'+(h-28)+'" x2="'+(w-pad)+'" y2="'+(h-28)+'" stroke="#dfe8ee"/>'+bars+"</svg>";
+}
+
+/* ============ Animated exercise guide figure ============ */
+/* phase 0..1 across raise(0-.4) hold(.4-.55) lower(.55-1); returns eased 0..1 lift */
+function liftAt(phase){if(phase<0.4){var t=phase/0.4;return t*t*(3-2*t);}if(phase<0.55)return 1;var t2=(phase-0.55)/0.45;return 1-t2*t2*(3-2*t2);}
+function cueAt(phase){return phase<0.4?"Raise slowly":phase<0.55?"Hold":"Lower slowly";}
+function drawGuide(cv,exercise,side,phase){
+ var ctx=cv.getContext("2d"),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+ var lift=liftAt(phase),s=side==="left"?-1:1;
+ var cx=W/2,headY=H*0.13,shY=H*0.24,hipY=H*0.52,scale=H/300;
+ ctx.lineCap="round";ctx.lineJoin="round";
+ function limb(pts,color,width){ctx.strokeStyle=color;ctx.lineWidth=width*scale;ctx.beginPath();pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});ctx.stroke();
+  pts.forEach(function(p){ctx.fillStyle=color;ctx.beginPath();ctx.arc(p[0],p[1],3.4*scale,0,7);ctx.fill();});}
+ var shL=[cx-26*scale,shY],shR=[cx+26*scale,shY],hipL=[cx-16*scale,hipY],hipR=[cx+16*scale,hipY];
+ /* floor */
+ ctx.strokeStyle="#bcd9ce";ctx.lineWidth=3*scale;ctx.beginPath();ctx.moveTo(cx-70*scale,H*0.93);ctx.lineTo(cx+70*scale,H*0.93);ctx.stroke();
+ /* legs (static unless leg exercise on that side) */
+ function leg(sideSign,active){
+   var hip=sideSign<0?hipL:hipR,knee=[hip[0]+sideSign*4*scale,H*0.72],ankle=[hip[0]+sideSign*5*scale,H*0.92];
+   if(active&&exercise.kind==="knee"){var a=lift*1.9;knee=[hip[0]+s*6*scale,hipY+58*scale];ankle=[knee[0]-s*Math.sin(a)*52*scale,knee[1]+Math.cos(a)*52*scale];}
+   if(active&&exercise.kind==="hip"){var a2=lift*1.25;knee=[hip[0]+s*Math.sin(a2)*56*scale,hipY+Math.cos(a2)*56*scale];ankle=[knee[0]+s*Math.sin(a2)*52*scale,knee[1]+Math.cos(a2)*52*scale];}
+   if(active&&exercise.kind==="hipside"){var a3=lift*0.62;knee=[hip[0]+s*Math.sin(a3)*58*scale,hipY+Math.cos(a3)*58*scale];ankle=[knee[0]+s*Math.sin(a3)*54*scale,knee[1]+Math.cos(a3)*54*scale];}
+   limb([hip,knee,ankle],active?"#0d9488":"#8fb0bd",active?10:8);
+ }
+ function arm(sideSign,active){
+   var sh=sideSign<0?shL:shR,elbow=[sh[0]+sideSign*8*scale,shY+52*scale],wrist=[elbow[0]+sideSign*3*scale,elbow[1]+48*scale];
+   if(active&&exercise.kind==="shoulder"){var a=lift*2.35;elbow=[sh[0]+s*Math.sin(a)*52*scale,shY+Math.cos(a)*52*scale];wrist=[elbow[0]+s*Math.sin(a)*48*scale,elbow[1]+Math.cos(a)*48*scale];}
+   if(active&&exercise.kind==="elbow"){elbow=[sh[0]+s*10*scale,shY+54*scale];var a2=lift*2.2;wrist=[elbow[0]+s*Math.sin(a2)*46*scale,elbow[1]+Math.cos(a2)*46*scale];}
+   limb([sh,elbow,wrist],active?"#0d9488":"#8fb0bd",active?10:8);
+ }
+ leg(-1,exercise.limb==="leg"&&side==="left");leg(1,exercise.limb==="leg"&&side==="right");
+ /* torso */
+ limb([[(shL[0]+shR[0])/2,shY],[(hipL[0]+hipR[0])/2,hipY]],"#0b2a4a",13);
+ limb([shL,shR],"#0b2a4a",9);limb([hipL,hipR],"#0b2a4a",9);
+ arm(-1,exercise.limb==="arm"&&side==="left");arm(1,exercise.limb==="arm"&&side==="right");
+ /* head */
+ ctx.fillStyle="#f2c9a4";ctx.beginPath();ctx.arc(cx,headY,17*scale,0,7);ctx.fill();
+ ctx.strokeStyle="#0b2a4a";ctx.lineWidth=2.4*scale;ctx.stroke();
+}
+/* ============ App state / router ============ */
+var view="dashboard", viewArg=null, guideTimers=[];
+function clearTimers(){guideTimers.forEach(function(t){clearInterval(t);});guideTimers=[];if(window.__trackCleanup){window.__trackCleanup();window.__trackCleanup=null;}}
+function go(v,arg){clearTimers();view=v;viewArg=arg||null;render();window.scrollTo(0,0);}
+function render(){
+ var sc=$("scrim");if(sc)sc.remove();
+ var u=currentUser();
+ if(!u){renderAuth();return;}
+ var pages={dashboard:pageDashboard,tracking:pageTracking,exercises:pageExercises,history:pageHistory,reports:pageReports,analytics:pageAnalytics,profile:pageProfile,privacy:pagePrivacy,patients:pagePatients,patient:pagePatientDetail,report:pageReportDetail};
+ if(u.role==="therapist"&&["tracking","exercises","history","analytics","profile"].indexOf(view)>=0)view="patients";
+ if(u.role==="patient"&&(view==="patients"||view==="patient"))view="dashboard";
+ var nav=u.role==="therapist"
+  ?[["patients","Patients","users"],["reports","AI Reports","rep"],["privacy","Privacy Settings","shield"]]
+  :[["dashboard","Dashboard","dash"],["tracking","Live Fatigue Tracking","cam"],["exercises","Rehabilitation Exercises","ex"],["history","Session History","hist"],["reports","AI Reports","rep"],["analytics","Progress Analytics","chart"],["profile","Patient Profile","user"],["privacy","Privacy Settings","shield"]];
+ var title=(nav.find(function(n){return n[0]===view;})||["","RehabSense AI"])[1];
+ if(view==="patient")title="Patient Detail";if(view==="report")title="AI Report";
+ $("app").innerHTML='<div class="shell">'
+  +'<aside class="side" id="sidebar">'+brandHTML()
+  +'<div class="userchip"><b>'+esc(u.name)+'</b><span class="small">'+(u.role==="therapist"?"Therapist":"Patient")+" · "+esc(u.code)+'</span></div>'
+  +nav.map(function(n){return '<button class="navbtn'+(view===n[0]?" sel":"")+'" onclick="go(\''+n[0]+'\')">'+icon(n[2])+esc(n[1])+"</button>";}).join("")
+  +'<div class="spacer"></div><button class="navbtn" onclick="logout()">'+icon("out")+'Log out</button>'
+  +'<div class="sidefoot">Processing is local to this browser. Raw video is never uploaded or stored.</div></aside>'
+  +'<div><div class="topbar"><button class="burger" aria-label="Open menu" onclick="toggleSide(true)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b2a4a" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>'+esc(title)+'</b></div>'
+  +'<main class="main" id="main"></main></div></div>';
+ (pages[view]||pageDashboard)(u);
+ $("main").insertAdjacentHTML("beforeend",'<div class="footer">RehabSense AI — Tele-Rehabilitation<br><span class="tiny">Accounts and records are stored locally in this browser.</span></div>');
+}
+function toggleSide(open){var s=$("sidebar");if(!s)return;s.classList.toggle("open",open);
+ var old=$("scrim");if(old)old.remove();
+ if(open){var d=document.createElement("div");d.className="scrim";d.id="scrim";d.onclick=function(){toggleSide(false);};document.body.appendChild(d);}}
+function logout(){clearTimers();setCurrent(null);view="dashboard";render();toast("Logged out.");}
+
+/* ============ Auth ============ */
+var authMode="login", signupRole="patient", chipState={};
+function renderAuth(){
+ clearTimers();
+ var isLogin=authMode==="login";
+ $("app").innerHTML='<div class="authwrap"><section class="authhero">'+brandHTML()
+  +'<h1 style="margin-top:34px">Markerless fatigue tracking for tele-rehabilitation</h1>'
+  +'<p>Privacy-preserving, on-device pose estimation that measures joint angles, range of motion, repetitions and movement fatigue — without uploading your video anywhere.</p>'
+  +'<div class="herofeats">'
+  +'<div>'+icon("shield")+'<span><b>Private by design.</b> Pose estimation runs locally in your browser; only numeric movement measurements are saved.</span></div>'
+  +'<div>'+icon("cam")+'<span><b>Camera, video or demo.</b> Track live with your webcam, analyse a recorded video, or explore in Demo Mode.</span></div>'
+  +'<div>'+icon("users")+'<span><b>Patient + therapist.</b> Patients choose exactly which therapist can view their sessions and reports.</span></div>'
+  +'</div></section>'
+  +'<section class="authmain"><div class="authbox card" style="padding:28px">'
+  +'<h1 style="font-size:1.55rem">'+(isLogin?"Welcome back":"Create your account")+"</h1>"
+  +'<p class="mut" style="margin-top:0">'+(isLogin?"Log in to your rehabilitation dashboard.":"Set up your RehabSense AI account in under a minute.")+"</p>"
+  +'<div class="seg" role="tablist"><button class="'+(isLogin?"sel":"")+'" onclick="authMode=\'login\';renderAuth()">Log in</button><button class="'+(!isLogin?"sel":"")+'" onclick="authMode=\'signup\';renderAuth()">Create Account</button></div>'
+  +'<div id="authErr"></div>'
+  +(isLogin?loginForm():signupForm())
+  +'<p class="note" style="margin-top:18px">Accounts and records are stored locally in this browser, on this device. Use the same browser to see your patients, sessions and reports.</p>'
+  +'<div class="footer">RehabSense AI — Tele-Rehabilitation</div>'
+  +"</div></section></div>";
+}
+function pwField(id,label,ph){return '<label class="fl" for="'+id+'">'+label+'</label><div class="pwwrap"><input type="password" id="'+id+'" placeholder="'+ph+'" autocomplete="'+(id==="suPw"||id==="suPw2"?"new-password":"current-password")+'"><button type="button" onclick="togglePw(\''+id+'\',this)">Show</button></div>';}
+function togglePw(id,btn){var i=$(id);i.type=i.type==="password"?"text":"password";btn.textContent=i.type==="password"?"Show":"Hide";}
+function loginForm(){
+ return '<form onsubmit="return doLogin(event)">'
+ +'<label class="fl" for="liEmail">Email address</label><input type="email" id="liEmail" placeholder="you@example.com" required autocomplete="email">'
+ +pwField("liPw","Password","Your password")
+ +'<label class="checkrow"><input type="checkbox" id="liRemember" checked><span>Remember me on this device</span></label>'
+ +'<button class="btn block" type="submit">Login</button>'
+ +'<p class="small" style="text-align:center;margin:14px 0 0"><a href="#" onclick="forgotPw(event)">Forgot password?</a></p>'
+ +'<p class="small mut" style="text-align:center">New to RehabSense AI? <a href="#" onclick="event.preventDefault();authMode=\'signup\';renderAuth()">Create an account</a></p></form>';
+}
+function forgotPw(e){e.preventDefault();$("authErr").innerHTML='<div class="note">There is no email server behind this website, so a password-reset email cannot be sent. If you are signed in on this device, change your password under <b>Patient Profile / Privacy Settings</b>. If you cannot sign in, create a new account with a different email — your old local records stay in this browser but cannot be recovered without the password.</div>';}
+function chipGroup(name,label,options){
+ return '<label class="fl">'+label+'</label><div class="chips" data-chipgroup="'+name+'">'
+ +options.map(function(o){return '<button type="button" class="chip'+(chipState[name]===o?" sel":"")+'" onclick="pickChip(\''+name+'\',\''+o.replace(/'/g,"\\'")+'\',this)">'+esc(o)+"</button>";}).join("")+"</div>";
+}
+function pickChip(name,val,btn){chipState[name]=val;var g=btn.parentElement;Array.prototype.forEach.call(g.children,function(c){c.classList.remove("sel");});btn.classList.add("sel");
+ if(name==="role"){signupRole=val.toLowerCase();var pf=$("patientFields");if(pf)pf.style.display=signupRole==="patient"?"":"none";}}
+function signupForm(){
+ chipState.role=signupRole==="therapist"?"Therapist":"Patient";
+ return '<form onsubmit="return doSignup(event)">'
+ +'<label class="fl" for="suName">Full name</label><input type="text" id="suName" placeholder="Your full name" required autocomplete="name">'
+ +'<label class="fl" for="suEmail">Email address</label><input type="email" id="suEmail" placeholder="you@example.com" required autocomplete="email">'
+ +'<div class="grid g2" style="gap:0 14px"><div>'+pwField("suPw","Password","At least 6 characters")+'</div><div>'+pwField("suPw2","Confirm password","Repeat password")+'</div></div>'
+ +'<div class="grid g2" style="gap:0 14px"><div><label class="fl" for="suAge">Age</label><input type="number" id="suAge" min="1" max="120" placeholder="Age"></div>'
+ +'<div><label class="fl" for="suGender">Gender</label><select id="suGender"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div></div>'
+ +chipGroup("role","I am signing up as",["Patient","Therapist"])
+ +'<div id="patientFields" style="'+(signupRole==="patient"?"":"display:none")+'">'
+ +chipGroup("area","Where is the problem?",["Hand/Arm","Shoulder","Elbow","Leg","Knee","Other"])
+ +chipGroup("side","Which side?",["Right","Left","Both"])
+ +chipGroup("ptype","What is the problem?",["Weakness","Pain","Stiffness","Limited movement","Other"])
+ +'<label class="fl" for="suNote">Anything else? (optional)</label><textarea id="suNote" rows="2" placeholder="e.g. recovering after knee surgery"></textarea>'
+ +"</div>"
+ +'<button class="btn teal block" type="submit" style="margin-top:20px">Create Account</button>'
+ +'<p class="small mut" style="text-align:center">Already have an account? <a href="#" onclick="event.preventDefault();authMode=\'login\';renderAuth()">Log in</a></p></form>';
+}
+function authError(msg){$("authErr").innerHTML='<div class="err">'+esc(msg)+"</div>";window.scrollTo(0,0);}
+async function doLogin(e){e.preventDefault();
+ var email=$("liEmail").value.trim().toLowerCase(),pw=$("liPw").value;
+ var u=DB.users.find(function(x){return x.email===email;});
+ if(!u){authError("No account found for this email in this browser. Create an account first, or check the email.");return false;}
+ if(u.pwHash!==await hashPw(pw)){authError("Incorrect password. Please try again.");return false;}
+ setCurrent(u.id,$("liRemember").checked);view=u.role==="therapist"?"patients":"dashboard";render();toast("Welcome back, "+u.name.split(" ")[0]+"!");return false;}
+async function doSignup(e){e.preventDefault();
+ var name=$("suName").value.trim(),email=$("suEmail").value.trim().toLowerCase(),pw=$("suPw").value,pw2=$("suPw2").value;
+ if(name.length<2){authError("Please enter your full name.");return false;}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){authError("Please enter a valid email address.");return false;}
+ if(DB.users.some(function(x){return x.email===email;})){authError("An account with this email already exists in this browser. Log in instead.");return false;}
+ if(pw.length<6){authError("Password must be at least 6 characters.");return false;}
+ if(pw!==pw2){authError("Passwords do not match.");return false;}
+ var role=signupRole;
+ if(role==="patient"){
+   if(!chipState.area){authError("Please tell us where the problem is (tap one option).");return false;}
+   if(!chipState.side){authError("Please select which side — Right, Left or Both.");return false;}
+   if(!chipState.ptype){authError("Please select what the problem is.");return false;}
+ }
+ var u={id:uid("U"),code:uid("RS"),name:name,email:email,pwHash:await hashPw(pw),
+   age:$("suAge").value?Number($("suAge").value):null,gender:$("suGender").value||"",
+   role:role,createdAt:Date.now(),
+   problemArea:role==="patient"?chipState.area:"",problemSide:role==="patient"?chipState.side:"",
+   problemType:role==="patient"?chipState.ptype:"",problemNote:role==="patient"?$("suNote").value.trim():""};
+ DB.users.push(u);saveDB();setCurrent(u.id,true);
+ view=role==="therapist"?"patients":"dashboard";render();
+ toast("Account created. Welcome, "+name.split(" ")[0]+"!");return false;}
+
+/* ============ Share with therapist ============ */
+function shareCardHTML(u){
+ var therapists=DB.users.filter(function(x){return x.role==="therapist";});
+ var inner;
+ if(!therapists.length)inner='<p class="mut" style="margin:6px 0">No therapist accounts exist in this browser yet. Ask your therapist to create a Therapist account on this device/browser, then their name will appear here for you to share with.</p>';
+ else inner=therapists.map(function(t){
+   var shared=DB.shares.some(function(s){return s.patientId===u.id&&s.therapistId===t.id;});
+   return '<div class="rowline"><div class="grow"><b>'+esc(t.name)+'</b><div class="small mut">Therapist · '+esc(t.email)+'</div></div>'
+   +'<button class="btn sm '+(shared?"teal":"")+'" onclick="toggleShare(\''+t.id+'\')">'+(shared?"✓ Shared":"Share")+"</button></div>";
+ }).join("");
+ return '<section class="card"><h2>Share with therapist</h2><p class="mut small" style="margin-top:0">Tap <b>Share</b> next to your therapist\'s name and they will be able to view your sessions, fatigue trend and reports. Tap again to stop sharing. Nothing is shared until you tap Share.</p>'+inner+"</section>";
+}
+function toggleShare(tid){var u=currentUser();
+ var i=DB.shares.findIndex(function(s){return s.patientId===u.id&&s.therapistId===tid;});
+ if(i>=0){DB.shares.splice(i,1);toast("Sharing stopped.");}else{DB.shares.push({patientId:u.id,therapistId:tid,at:Date.now()});toast("Shared — your therapist can now view your progress.");}
+ saveDB();render();}
+
+/* ============ Patient dashboard ============ */
+function pageDashboard(u){
+ var sessions=mySessions(u.id);
+ var scored=sessions.filter(function(s){return s.fatigue!=null;});
+ var avg=scored.length?scored.reduce(function(a,s){return a+s.fatigue;},0)/scored.length:null;
+ var latest=sessions[0];
+ var chrono=sessions.slice().reverse();
+ var trend=chrono.filter(function(s){return s.fatigue!=null;}).slice(-10).map(function(s){return{x:fmtDate(s.startedAt).replace(/ \d{4}$/,""),y:s.fatigue};});
+ var romPts=chrono.slice(-10).map(function(s){return{x:fmtDate(s.startedAt).replace(/ \d{4}$/,""),y:s.rom||0};});
+ var week=[];for(var d=6;d>=0;d--){var day=new Date();day.setHours(0,0,0,0);day.setDate(day.getDate()-d);
+   week.push({x:day.toLocaleDateString("en-IN",{weekday:"short"}),y:sessions.filter(function(s){var sd=new Date(s.startedAt);sd.setHours(0,0,0,0);return sd.getTime()===day.getTime();}).length});}
+ $("main").innerHTML=
+  '<h1>Welcome back, '+esc(u.name.split(" ")[0])+"</h1>"
+  +'<p class="mut" style="margin-top:0">'+esc(u.name)+" · "+esc(u.code)+(u.age?" · Age "+u.age:"")+(u.gender?" · "+esc(u.gender):"")+'</p>'
+  +(u.problemArea?'<p style="margin:4px 0 14px"><span class="badge b-navy">Problem area: '+esc(problemText(u))+"</span>"+(u.problemNote?' <span class="small mut">'+esc(u.problemNote)+"</span>":"")+"</p>"
+    :'<div class="note" style="margin-bottom:14px">Tell us where the problem is so exercises and tracking match you. <a href="#" onclick="event.preventDefault();go(\'profile\')">Complete your patient profile</a></div>')
+  +'<div class="grid g4">'
+  +statCard("Total sessions",sessions.length,latest?"Latest "+fmtDate(latest.startedAt):"No sessions yet")
+  +statCard("Average fatigue",avg==null?"—":Math.round(avg)+"/100","Experimental indicator")
+  +statCard("Latest ROM",latest&&latest.rom!=null?Math.round(latest.rom)+"°":"—",latest?esc(latest.exerciseName):"Start a session")
+  +statCard("Total repetitions",sessions.reduce(function(a,s){return a+(s.reps||0);},0),"Across all sessions")
+  +"</div>"
+  +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0"><button class="btn teal" onclick="go(\'tracking\')">'+icon("cam")+'Start New Session</button><button class="btn ghost" onclick="go(\'exercises\')">View Exercises</button><button class="btn ghost" onclick="go(\'reports\')">AI Reports</button></div>'
+  +'<div class="grid g2"><section class="card"><h2>Fatigue trend</h2>'+lineChart(trend,"#0d9488","Fatigue trend")+'</section>'
+  +'<section class="card"><h2>Weekly activity</h2>'+barChart(week,"#14b8a6","Sessions this week")+"</section></div>"
+  +'<div class="grid g2" style="margin-top:16px"><section class="card"><h2>Range of motion (ROM)</h2>'+lineChart(romPts,"#123a63","ROM trend")+"</section>"
+  +shareCardHTML(u)+"</div>"
+  +'<section class="card" style="margin-top:16px"><h2>Recent sessions</h2>'+sessionRows(sessions.slice(0,5),true)+"</section>";
+}
+function statCard(lab,val,sub){return '<section class="card stat"><div class="lab">'+lab+'</div><div class="val">'+val+'</div><div class="small mut">'+sub+"</div></section>";}
+function sessionRows(sessions,compact){
+ if(!sessions.length)return '<p class="mut">No sessions yet. Tap <b>Start New Session</b> — use your webcam, a recorded video, or Demo Mode to see how it works.</p>';
+ return sessions.map(function(s){
+  return '<div class="rowline"><div class="grow"><b>'+esc(s.exerciseName)+"</b> "+modeBadge(s)
+  +'<div class="small mut">'+fmtDT(s.startedAt)+" · "+esc(s.side)+" "+esc(s.limb)+" · "+(s.reps||0)+" reps · ROM "+(s.rom!=null?Math.round(s.rom)+"°":"—")+"</div></div>"
+  +fatigueBadge(s.fatigue)
+  +'<button class="btn ghost sm" onclick="openReportFor(\''+s.id+'\')">Report</button></div>';
+ }).join("");
+}
+
+/* ============ Exercises page ============ */
+function pageExercises(u){
+ var rec=recommendedGroup(u),other=rec==="Upper limb"?"Lower limb":"Upper limb";
+ function groupHTML(g){
+  return '<h2 style="margin-top:26px">'+g+(g===rec?' <span class="badge b-real">Recommended for you</span>':"")+'</h2><div class="grid g3">'
+  +EXERCISES.filter(function(e){return e.group===g;}).map(function(e){
+    return '<section class="card excard"><canvas width="160" height="200" data-guide="'+e.id+'" aria-label="Animated guide for '+esc(e.name)+'"></canvas>'
+    +"<h3>"+esc(e.name)+'</h3><p class="mut small" style="margin:0">'+esc(e.desc)+"</p>"
+    +'<ol class="small mut" style="margin:4px 0;padding-left:18px">'+e.steps.map(function(s){return "<li>"+esc(s)+"</li>";}).join("")+"</ol>"
+    +'<button class="btn teal sm" style="margin-top:auto" onclick="startExercise(\''+e.id+'\')">Start this exercise</button></section>';
+  }).join("")+"</div>";
+ }
+ $("main").innerHTML="<h1>Rehabilitation Exercises</h1>"
+  +'<p class="mut" style="margin-top:0">Animated guides show each movement. Your problem area ('+esc(problemText(u))+") puts "+rec.toLowerCase()+" exercises first. Stop if you feel pain and follow your therapist's advice.</p>"
+  +groupHTML(rec)+groupHTML(other);
+ document.querySelectorAll("canvas[data-guide]").forEach(function(cv){
+   var ex=exById(cv.getAttribute("data-guide")),t0=Date.now()+Math.random()*2000;
+   var tick=function(){drawGuide(cv,ex,defaultSide(u),((Date.now()-t0)/3600)%1);};
+   tick();guideTimers.push(setInterval(tick,66));
+ });
+}
+function startExercise(id){go("tracking",{exercise:id});}
+/* ============ Live Fatigue Tracking ============ */
+var T=null; /* tracking session state */
+function pageTracking(u){
+ var preset=(viewArg&&viewArg.exercise)?viewArg.exercise:defaultExercise(u);
+ var ex=exById(preset);
+ T={mode:"webcam",exerciseId:ex.id,side:defaultSide(u),running:false,paused:false,
+    stream:null,pose:null,poseReady:false,poseLoading:false,raf:0,videoURL:null,
+    samples:[],reps:[],partials:0,repState:"down",repStart:0,repPeak:0,base:null,
+    startedAt:0,elapsedBefore:0,lastAngle:null,lastT:0,speeds:[],posture:[],
+    guidePhase:0,guidePlaying:true,guideSpeed:1,guideLast:0,demoT:0,consent:false,blur:false,saved:false};
+ var opts=function(g){return '<optgroup label="'+g+'">'+EXERCISES.filter(function(e){return e.group===g;}).map(function(e){return '<option value="'+e.id+'"'+(e.id===ex.id?" selected":"")+">"+esc(e.name)+"</option>";}).join("")+"</optgroup>";};
+ $("main").innerHTML=
+  "<h1>Live Fatigue Tracking</h1>"
+  +'<p class="mut" style="margin-top:0">Markerless pose estimation with MediaPipe Pose, running in your browser. Joint angles, range of motion, speed, repetitions, consistency and the explainable fatigue indicator update in real time. <span class="badge b-real">Local processing</span></p>'
+  +'<p class="note">Facial expression is <b>not</b> measured. Fatigue is estimated from movement and posture only — speed, range of motion, movement regularity and head/trunk posture.</p>'
+  +'<section class="card"><h2>Session setup</h2><p class="mut small" id="setupHint" style="margin-top:0"></p>'
+  +'<div class="grid g2"><div><label class="fl" for="exSel">Exercise</label><select id="exSel" onchange="onExerciseChange()">'+opts("Upper limb")+opts("Lower limb")+"</select></div>"
+  +'<div><label class="fl" id="sideLab">Tracked side</label><div class="seg" id="sideSeg"></div><p class="small" id="sideHint" style="color:var(--teal);font-weight:600;margin:6px 0 0"></p></div></div>'
+  +'<div class="grid g2"><div><label class="fl" for="repTarget">Repetition target</label><input type="number" id="repTarget" value="12" min="1" max="100"></div>'
+  +'<div><label class="fl" for="durTarget">Session duration (minutes)</label><input type="number" id="durTarget" value="5" min="1" max="60"></div></div>'
+  +'<label class="fl">Tracking mode</label><div class="seg" id="modeSeg">'
+  +'<button data-mode="webcam" class="sel" onclick="setMode(\'webcam\')">Webcam (real)</button>'
+  +'<button data-mode="video" onclick="setMode(\'video\')">Video File</button>'
+  +'<button data-mode="demo" onclick="setMode(\'demo\')">Demo Mode</button></div>'
+  +'<div id="modePanel" style="margin-top:14px"></div>'
+  +"</section>"
+  +'<div class="stage" style="margin-top:16px">'
+  +'<section class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0" id="stageTitle">Camera preview</h3><span id="stageBadge"></span></div>'
+  +'<div class="viewbox" id="viewbox" style="margin-top:10px"><video id="camVideo" playsinline muted></video><canvas class="layer" id="overlayCv" width="640" height="480"></canvas>'
+  +'<div class="placeholder" id="viewPlaceholder"><div>Your camera preview will appear here.<br><span class="small">Nothing is recorded or uploaded — analysis happens on this device.</span></div></div></div>'
+  +'<div id="trackMsg"></div>'
+  +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px" id="trackBtns"></div></section>'
+  +'<section class="guidebox"><h3 style="margin:2px 0">Exercise Guide</h3><div class="tiny mut">Animated guide — follow this movement</div>'
+  +'<canvas id="guideCv" width="260" height="320"></canvas><div class="cue" id="guideCue">Raise slowly</div>'
+  +'<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px">'
+  +'<button class="btn ghost sm" id="guidePlayBtn" onclick="toggleGuide()">Pause guide</button>'
+  +'<div class="seg" style="flex:none"><button data-gs="0.5" onclick="setGuideSpeed(0.5)">0.5x</button><button data-gs="1" class="sel" onclick="setGuideSpeed(1)">1x</button><button data-gs="1.5" onclick="setGuideSpeed(1.5)">1.5x</button></div></div>'
+  +'<p class="small mut" id="guideDesc" style="text-align:left"></p></section></div>'
+  +'<div class="metricgrid" style="margin-top:16px" id="metrics"></div>'
+  +'<section class="card" style="margin-top:16px"><h2>Explainable fatigue indicator</h2><div id="fatigueBox"></div></section>';
+ syncSetupUI(u);renderModePanel();renderTrackBtns();renderMetrics();renderFatigue();
+ startGuideLoop();
+ window.__trackCleanup=stopAllMedia;
+}
+function syncSetupUI(u){
+ var ex=exById(T.exerciseId),limb=ex.limb;
+ $("sideLab").textContent=limb==="arm"?"Tracked arm":"Tracked leg";
+ $("sideSeg").innerHTML=["left","right"].map(function(s){
+   return '<button class="'+(T.side===s?"sel":"")+'" onclick="setSide(\''+s+'\')">'+(s==="left"?"Left":"Right")+" "+(limb==="arm"?"Arm":"Leg")+"</button>";}).join("");
+ $("setupHint").textContent=limb==="arm"
+   ?"Face the camera with space on both sides so the raised arm stays in frame. Head, shoulders and hips should be visible."
+   :"Position the camera so your full leg — hip, knee and ankle — stays in frame. Hold support for balance if needed.";
+ $("sideHint").textContent=(u.problemSide&&u.problemSide!=="Both")
+   ?"Your problem is on the "+u.problemSide.toLowerCase()+" side — exercising: "+T.side+" "+limb+".":"";
+ $("guideDesc").textContent=ex.desc;
+}
+function onExerciseChange(){if(T.running){toast("End the current session before changing exercise.");$("exSel").value=T.exerciseId;return;}
+ T.exerciseId=$("exSel").value;syncSetupUI(currentUser());}
+function setSide(s){if(T.running){toast("End the current session before changing side.");return;}T.side=s;syncSetupUI(currentUser());}
+function setMode(m){if(T.running){toast("End the current session before switching mode.");return;}
+ stopAllMedia();T.mode=m;
+ document.querySelectorAll("#modeSeg button").forEach(function(b){b.classList.toggle("sel",b.getAttribute("data-mode")===m);});
+ renderModePanel();renderTrackBtns();
+ $("stageTitle").textContent=m==="demo"?"Demo preview (simulated)":m==="video"?"Recorded video preview":"Camera preview";
+ $("stageBadge").innerHTML=m==="demo"?'<span class="badge b-demo">DEMO DATA</span>':m==="video"?'<span class="badge b-real">Recorded video</span>':'<span class="badge b-real">Webcam</span>';
+ var ph=$("viewPlaceholder");if(ph)ph.style.display="";
+}
+function renderModePanel(){
+ var p=$("modePanel");
+ if(T.mode==="webcam"){
+  p.innerHTML='<label class="checkrow"><input type="checkbox" id="consent" onchange="T.consent=this.checked;renderTrackBtns()"><span><b>Allow camera access for this session?</b><br><span class="small mut">Pose estimation runs locally in your browser; raw video is not uploaded or stored — only numeric movement measurements are saved.</span></span></label>'
+  +'<label class="checkrow"><input type="checkbox" id="blurChk" onchange="T.blur=this.checked"><span>Blur my face in the camera preview (privacy face blur).</span></label>'
+  +'<div class="note" style="margin-top:10px"><b>Test Camera</b> — camera not opening? Run this check: it tests permission, this page view, your cameras and a plain camera preview, without the pose model. <button class="btn ghost sm" style="margin-left:8px" onclick="testCamera()">Test Camera</button><div id="testOut" style="margin-top:8px"></div></div>';
+ }else if(T.mode==="video"){
+  p.innerHTML='<label class="fl" for="videoFile">Choose a recorded exercise video</label><input type="file" id="videoFile" accept="video/*" onchange="onVideoFile(this)">'
+  +'<p class="small mut">The video is analysed locally in your browser and never uploaded. Sessions saved from a video are labelled “Recorded video”.</p>'
+  +'<label class="checkrow"><input type="checkbox" id="blurChk" onchange="T.blur=this.checked"><span>Blur face in the preview (privacy face blur).</span></label>';
+ }else{
+  p.innerHTML='<div class="note"><span class="badge b-demo">DEMO DATA</span> Demo Mode simulates a person exercising so you can explore tracking, metrics and reports without a camera. Demo sessions are clearly flagged and should not be used as real measurements.</div>';
+ }
+}
+function renderTrackBtns(){
+ var b=$("trackBtns");if(!b)return;
+ if(!T.running){
+  var label=T.mode==="webcam"?"Start Camera":T.mode==="video"?"Start Video Analysis":"Start Demo Session";
+  var dis=(T.mode==="webcam"&&!T.consent)?" disabled":"";
+  b.innerHTML='<button class="btn teal" onclick="startTracking()"'+dis+">"+label+"</button>"
+   +(T.mode==="webcam"&&!T.consent?'<span class="small mut" style="align-self:center">Tick “Allow camera access” first.</span>':"");
+ }else{
+  b.innerHTML='<button class="btn ghost" onclick="togglePause()">'+(T.paused?"Resume":"Pause")+'</button>'
+   +'<button class="btn" onclick="endSession(true)">End &amp; Save Session</button>'
+   +'<button class="btn danger" onclick="endSession(false)">Discard</button>';
+ }
+}
+function trackMsg(html){var m=$("trackMsg");if(m)m.innerHTML=html;}
+function stopAllMedia(){
+ if(!T)return;
+ if(T.raf)cancelAnimationFrame(T.raf);T.raf=0;
+ if(T.stream){T.stream.getTracks().forEach(function(t){t.stop();});T.stream=null;}
+ var v=$("camVideo");if(v){try{v.pause();}catch(e){}v.srcObject=null;if(T.videoURL){/* keep until replaced */}}
+ T.running=false;T.paused=false;
+}
+function resetSessionData(){
+ T.samples=[];T.reps=[];T.partials=0;T.repState="down";T.base=null;T.repPeak=0;T.repStart=0;
+ T.lastAngle=null;T.lastT=0;T.speeds=[];T.posture=[];T.elapsedBefore=0;T.startedAt=Date.now();T.saved=false;T.demoT=0;
+}
+async function startTracking(){
+ resetSessionData();
+ if(T.mode==="demo"){
+   T.running=true;T.paused=false;$("viewPlaceholder").style.display="none";
+   var v=$("camVideo");v.removeAttribute("src");v.srcObject=null;
+   renderTrackBtns();trackMsg('<div class="ok"><span class="badge b-demo">DEMO DATA</span> Simulated session running — follow the Exercise Guide beside the preview.</div>');
+   demoLoop();return;
+ }
+ if(T.mode==="video"){
+   var f=$("videoFile");if(!f||!f.files||!f.files[0]){trackMsg('<div class="err">Please choose a video file first.</div>');return;}
+   if(T.videoURL)URL.revokeObjectURL(T.videoURL);
+   T.videoURL=URL.createObjectURL(f.files[0]);
+   var vv=$("camVideo");vv.srcObject=null;vv.src=T.videoURL;vv.loop=false;
+   try{await vv.play();}catch(e){trackMsg('<div class="err">Could not play that video in this browser. Try an MP4 recorded on your phone.</div>');return;}
+   $("viewPlaceholder").style.display="none";T.running=true;T.paused=false;renderTrackBtns();
+   trackMsg('<div class="ok">Analysing your recorded video locally…</div>');
+   loadPoseModel();poseLoop();return;
+ }
+ /* webcam */
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+   trackMsg(cameraErrorHTML("unsupported"));return;
+ }
+ trackMsg('<div class="note">Requesting camera… please tap <b>Allow</b> when your browser asks.</div>');
+ var attempts=[{video:{facingMode:"user"},audio:false},{video:true,audio:false},
+   {video:{width:{ideal:640},height:{ideal:480}},audio:false}];
+ var stream=null,lastErr=null;
+ for(var i=0;i<attempts.length;i++){
+   try{stream=await navigator.mediaDevices.getUserMedia(attempts[i]);break;}
+   catch(e){lastErr=e;if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))break;}
+ }
+ if(!stream){trackMsg(cameraErrorHTML(lastErr?lastErr.name:"unknown"));return;}
+ T.stream=stream;
+ var vid=$("camVideo");vid.srcObject=stream;
+ try{await vid.play();}catch(e){}
+ $("viewPlaceholder").style.display="none";
+ T.running=true;T.paused=false;renderTrackBtns();
+ trackMsg('<div class="ok">Camera is on. Step back so your '+(exById(T.exerciseId).limb==="arm"?"head, shoulders and hips are":"full leg is")+' visible, then start exercising.</div>');
+ loadPoseModel();poseLoop();
+}
+function cameraErrorHTML(name){
+ var msg;
+ if(name==="NotAllowedError"||name==="SecurityError")msg="<b>Camera permission was denied.</b> Tap the camera/lock icon in your browser address bar, set Camera to <b>Allow</b>, then reload this page and try again.";
+ else if(name==="NotFoundError"||name==="OverconstrainedError")msg="<b>No camera was found</b> on this device, or it does not support the requested settings. Try another device, or use Video File / Demo Mode below.";
+ else if(name==="NotReadableError"||name==="AbortError")msg="<b>Your camera is busy</b> — another app or tab may be using it. Close other camera apps and try again.";
+ else if(name==="unsupported")msg="<b>This browser does not support camera access.</b> Open this website in Chrome or Safari over HTTPS, or use Video File / Demo Mode.";
+ else msg="<b>The camera could not be opened</b> ("+esc(name)+"). Check browser camera permission and try again.";
+ return '<div class="err">'+msg+'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="setMode(\'video\')">Use Video File instead</button><button class="btn ghost sm" onclick="setMode(\'demo\')">Use Demo Mode</button></div></div>';
+}
+async function testCamera(){
+ var out=$("testOut");out.innerHTML='<span class="small">Running checks…</span>';
+ var rows=[];
+ rows.push([location.protocol==="https:"||location.hostname==="localhost","Secure page (HTTPS): "+(location.protocol==="https:"?"Yes — camera is allowed on secure pages.":"This page is not HTTPS, so browsers block the camera. Open the deployed HTTPS website.")]);
+ var embedded=false;try{embedded=window.self!==window.top;}catch(e){embedded=true;}
+ rows.push([!embedded,embedded?"Embedded view: this page is inside another page, which controls camera permission and may block it. Open this website directly in a browser tab.":"Direct page view: this website is open top-level, so the browser can ask you for camera permission."]);
+ var api=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+ rows.push([api,"Camera API available: "+(api?"Yes (navigator.mediaDevices.getUserMedia).":"No — use Chrome or Safari.")]);
+ try{
+   if(navigator.permissions&&navigator.permissions.query){
+     var st=await navigator.permissions.query({name:"camera"});
+     rows.push([st.state!=="denied","Camera permission state: "+st.state+(st.state==="denied"?" — click the camera/lock icon in the address bar, set Camera to Allow, then reload.":".")]);
+   }
+ }catch(e){}
+ try{
+   var devs=await navigator.mediaDevices.enumerateDevices();
+   var cams=devs.filter(function(d){return d.kind==="videoinput";});
+   rows.push([cams.length>0,"Cameras detected: "+cams.length+" camera"+(cams.length===1?"":"s")+" (names appear after permission is granted)."]);
+ }catch(e){}
+ try{
+   var s=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+   var vid=$("camVideo");vid.srcObject=s;await vid.play();$("viewPlaceholder").style.display="none";
+   rows.push([true,"Plain camera test: Passed — you should see yourself in the preview above. Tick “Allow camera access” and tap Start Camera to begin tracking."]);
+   setTimeout(function(){if(!T.running){s.getTracks().forEach(function(t){t.stop();});vid.srcObject=null;$("viewPlaceholder").style.display="";}},6000);
+ }catch(e){rows.push([false,"Plain camera test: Failed — "+e.name+": "+e.message]);}
+ out.innerHTML=rows.map(function(r){return '<div class="small" style="margin:5px 0"><span style="color:'+(r[0]?"var(--teal)":"var(--red)")+';font-weight:800">'+(r[0]?"✓":"✗")+"</span> "+esc(r[1])+"</div>";}).join("");
+}
+function onVideoFile(input){if(input.files&&input.files[0])toast("Video selected: "+input.files[0].name+" — tap Start Video Analysis.");}
+/* --- MediaPipe Pose (classic CDN build) --- */
+function loadPoseModel(){
+ if(T.poseReady||T.poseLoading)return;
+ if(typeof Pose==="undefined"){
+   trackMsg('<div class="err"><b>Pose model could not load.</b> It needs internet the first time. Check your connection and tap Start again, or use Demo Mode. <button class="btn ghost sm" onclick="loadPoseModel()">Retry model</button></div>');
+   return;
+ }
+ T.poseLoading=true;
+ try{
+   T.pose=new Pose({locateFile:function(f){return "https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/"+f;}});
+   T.pose.setOptions({modelComplexity:1,smoothLandmarks:true,minDetectionConfidence:0.5,minTrackingConfidence:0.5});
+   T.pose.onResults(onPoseResults);
+   T.pose.initialize().then(function(){T.poseReady=true;T.poseLoading=false;
+     if(T.running)trackMsg('<div class="ok">Pose tracking is ready — skeleton overlay active.</div>');
+   }).catch(function(){T.poseLoading=false;
+     if(T.running)trackMsg('<div class="err"><b>Pose model failed to start.</b> Your camera preview still works. Check internet and <button class="btn ghost sm" onclick="loadPoseModel()">Retry model</button> or use Demo Mode.</div>');});
+ }catch(e){T.poseLoading=false;}
+}
+var poseBusy=false;
+function poseLoop(){
+ if(!T||!T.running)return;
+ var vid=$("camVideo");
+ var step=async function(){
+   if(!T||!T.running)return;
+   if(!T.paused&&T.poseReady&&vid.readyState>=2&&!poseBusy){
+     poseBusy=true;
+     try{await T.pose.send({image:vid});}catch(e){}
+     poseBusy=false;
+   }
+   if(T.mode==="video"&&vid.ended){endSession(true);return;}
+   T.raf=requestAnimationFrame(step);
+ };
+ step();
+}
+/* landmark indices: nose0 shoulders11/12 elbows13/14 wrists15/16 hips23/24 knees25/26 ankles27/28 */
+function angleAt(a,b,c){
+ var v1=[a.x-b.x,a.y-b.y],v2=[c.x-b.x,c.y-b.y];
+ var d=(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(v1[0],v1[1])*Math.hypot(v2[0],v2[1])+1e-9);
+ return Math.acos(Math.max(-1,Math.min(1,d)))*180/Math.PI;
+}
+function jointAngles(lm,side){
+ var L=side==="left";
+ var sh=lm[L?11:12],el=lm[L?13:14],wr=lm[L?15:16],hip=lm[L?23:24],knee=lm[L?25:26],ank=lm[L?27:28],oHip=lm[L?24:23];
+ return{shoulder:angleAt(hip,sh,el),elbow:angleAt(sh,el,wr),hip:angleAt(sh,hip,knee),
+        knee:angleAt(hip,knee,ank),hipSide:angleAt(oHip,hip,knee)};
+}
+function signalFor(ex,ang){
+ if(ex.kind==="shoulder")return ang.shoulder;
+ if(ex.kind==="elbow")return 180-ang.elbow;
+ if(ex.kind==="knee")return 180-ang.knee;
+ if(ex.kind==="hip")return 180-ang.hip;
+ if(ex.kind==="hipside")return ang.hipSide;
+ return ang.shoulder;
+}
+var CONNECTIONS=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+function drawSkeleton(lm){
+ var cv=$("overlayCv");if(!cv)return;var ctx=cv.getContext("2d");
+ var W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+ if(T.blur&&lm[0]){
+   var nose=lm[0],r=W*0.11;
+   ctx.save();ctx.beginPath();ctx.ellipse(nose.x*W,nose.y*H,r,r*1.25,0,0,7);ctx.clip();
+   ctx.filter="blur(18px)";ctx.drawImage($("camVideo"),0,0,W,H);ctx.restore();ctx.filter="none";
+ }
+ ctx.strokeStyle="rgba(45,212,191,.95)";ctx.lineWidth=3;ctx.lineCap="round";
+ CONNECTIONS.forEach(function(c){var a=lm[c[0]],b=lm[c[1]];if(!a||!b)return;
+   ctx.beginPath();ctx.moveTo(a.x*W,a.y*H);ctx.lineTo(b.x*W,b.y*H);ctx.stroke();});
+ ctx.fillStyle="#fff";
+ [0,11,12,13,14,15,16,23,24,25,26,27,28].forEach(function(i){var p=lm[i];if(!p)return;
+   ctx.beginPath();ctx.arc(p.x*W,p.y*H,4,0,7);ctx.fill();ctx.strokeStyle="#0d9488";ctx.lineWidth=2;ctx.stroke();});
+}
+function onPoseResults(res){
+ if(!T||!T.running||T.paused)return;
+ if(!res.poseLandmarks){return;}
+ var lm=res.poseLandmarks;
+ drawSkeleton(lm);
+ var ex=exById(T.exerciseId),ang=jointAngles(lm,T.side);
+ var sig=signalFor(ex,ang);
+ /* posture: shoulder tilt + head droop (nose below shoulder line = droop) */
+ var tilt=Math.abs(Math.atan2(lm[12].y-lm[11].y,lm[12].x-lm[11].x)*180/Math.PI);
+ var droop=Math.max(0,(lm[0].y-((lm[11].y+lm[12].y)/2))*220);
+ ingestSample(sig,ang,Math.min(40,tilt)+Math.min(40,droop));
+}
+function ingestSample(sig,ang,postureDev){
+ var now=Date.now();
+ if(T.lastAngle!=null&&T.lastT){
+   var dt=(now-T.lastT)/1000;
+   if(dt>0.02&&dt<1)T.speeds.push(Math.abs(sig-T.lastAngle)/dt);
+ }
+ T.lastAngle=sig;T.lastT=now;
+ T.samples.push({t:now,sig:sig,ang:ang});
+ if(T.samples.length>4000)T.samples.splice(0,1000);
+ if(postureDev!=null)T.posture.push(postureDev);
+ /* rep counting with adaptive baseline */
+ if(T.base==null)T.base=sig;
+ T.base=Math.min(T.base+0.02,sig); /* baseline drifts up slowly, drops fast */
+ var rise=sig-T.base;
+ if(T.repState==="down"&&rise>22){T.repState="up";T.repStart=now;T.repPeak=sig;T.repBase=T.base;}
+ else if(T.repState==="up"){
+   T.repPeak=Math.max(T.repPeak,sig);
+   if(rise<12){
+     var amp=T.repPeak-(T.repBase!=null?T.repBase:T.base);
+     var dur=(now-T.repStart)/1000+0.6; /* include rise time approx */
+     if(amp>=38)T.reps.push({peak:T.repPeak,amp:amp,dur:dur,at:now});
+     else if(amp>=22)T.partials++;
+     T.repState="down";
+   }
+ }
+ renderMetrics();renderFatigue();
+}
+/* --- Demo simulation --- */
+function demoLoop(){
+ if(!T||!T.running)return;
+ var ex=exById(T.exerciseId);
+ var step=function(){
+   if(!T||!T.running||T.mode!=="demo")return;
+   if(!T.paused){
+     T.demoT+=0.005;
+     /* gradually fatiguing simulated movement: amplitude shrinks, tempo slows */
+     var fatigueDrift=Math.min(0.45,T.reps.length/36);
+     var phase=(T.demoT*(1-fatigueDrift*0.5))%1;
+     var lift=liftAt(phase);
+     var amp=ex.targetROM*(1-fatigueDrift)*(0.92+0.08*Math.sin(T.demoT*0.7));
+     var sig=8+lift*amp+(Math.random()-0.5)*3;
+     var ang={shoulder:0,elbow:0,hip:0,knee:0,hipSide:0};
+     if(ex.kind==="shoulder")ang.shoulder=sig;else if(ex.kind==="elbow")ang.elbow=180-sig;
+     else if(ex.kind==="knee")ang.knee=180-sig;else if(ex.kind==="hip")ang.hip=180-sig;else ang.hipSide=sig;
+     drawDemoFigure(lift);
+     ingestSample(sig,ang,6+fatigueDrift*26+Math.random()*4);
+   }
+   T.raf=requestAnimationFrame(step);
+ };
+ step();
+}
+function drawDemoFigure(lift){
+ var cv=$("overlayCv");if(!cv)return;var ctx=cv.getContext("2d");
+ ctx.fillStyle="#0e2c47";ctx.fillRect(0,0,cv.width,cv.height);
+ ctx.fillStyle="#9fc3cf";ctx.font="600 17px system-ui";ctx.textAlign="center";
+ ctx.fillText("DEMO DATA — simulated movement",cv.width/2,34);
+ var tmp=document.createElement("canvas");tmp.width=260;tmp.height=320;
+ var phase=lift<0.02?0:lift>0.98?0.47:(Math.asin(Math.min(1,lift))/Math.PI)*0.8;
+ drawGuide(tmp,exById(T.exerciseId),T.side,phase);
+ ctx.drawImage(tmp,cv.width/2-150,60,300,370);
+}
+function togglePause(){
+ T.paused=!T.paused;
+ if(T.paused){T.elapsedBefore+=Date.now()-T.startedAt;}
+ else{T.startedAt=Date.now();T.lastT=0;var v=$("camVideo");if(T.mode!=="demo"&&v)v.play().catch(function(){});}
+ if(T.paused&&T.mode!=="demo"){var v2=$("camVideo");if(v2)v2.pause();}
+ renderTrackBtns();toast(T.paused?"Paused.":"Resumed.");
+}
+function sessionStats(){
+ var ex=exById(T.exerciseId);
+ var sigs=T.samples.map(function(s){return s.sig;});
+ var rom=T.reps.length?Math.max.apply(null,T.reps.map(function(r){return r.amp;}))
+   :(sigs.length>10?Math.max.apply(null,sigs)-Math.min.apply(null,sigs):null);
+ var avgSpeed=T.speeds.length?T.speeds.reduce(function(a,b){return a+b;},0)/T.speeds.length:null;
+ var last=T.samples[T.samples.length-1];
+ var consistency=null;
+ if(T.reps.length>=3){
+   var amps=T.reps.map(function(r){return r.amp;});
+   var mean=amps.reduce(function(a,b){return a+b;},0)/amps.length;
+   var sd=Math.sqrt(amps.reduce(function(a,b){return a+(b-mean)*(b-mean);},0)/amps.length);
+   consistency=Math.max(0,Math.min(100,100-(mean?sd/mean*160:0)));
+ }
+ return{rom:rom,avgSpeed:avgSpeed,consistency:consistency,lastAng:last?last.ang:null,lastSig:last?last.sig:null};
+}
+function fatigueCalc(){
+ var ex=exById(T.exerciseId),st=sessionStats();
+ if(T.reps.length<3||T.samples.length<40)return null;
+ var reps=T.reps,n=reps.length;
+ var third=Math.max(1,Math.floor(n/3));
+ var first=reps.slice(0,third),lastR=reps.slice(n-third);
+ function avg(a,f){return a.reduce(function(x,r){return x+f(r);},0)/a.length;}
+ var durF=avg(first,function(r){return r.dur;}),durL=avg(lastR,function(r){return r.dur;});
+ var ampF=avg(first,function(r){return r.amp;}),ampL=avg(lastR,function(r){return r.amp;});
+ var avgDur=avg(reps,function(r){return r.dur;});
+ /* components 0..100, mixing relative decline + absolute references so slow/small movement scores non-zero */
+ var speedComp=Math.max(0,Math.min(100,
+   Math.max(0,(durL-durF)/Math.max(durF,0.1))*130 + Math.max(0,(avgDur-ex.refTempo)/ex.refTempo)*55));
+ var romComp=Math.max(0,Math.min(100,
+   Math.max(0,(ampF-ampL)/Math.max(ampF,1))*150 + Math.max(0,(ex.targetROM-(st.rom||0))/ex.targetROM)*60));
+ var durs=reps.map(function(r){return r.dur;});
+ var md=avgDur,sd=Math.sqrt(durs.reduce(function(a,d){return a+(d-md)*(d-md);},0)/durs.length);
+ var irreg=Math.max(0,Math.min(100,(md?sd/md:0)*190+(st.consistency!=null?(100-st.consistency)*0.35:0)));
+ var post=T.posture.length?T.posture.reduce(function(a,b){return a+b;},0)/T.posture.length:0;
+ var postureComp=Math.max(0,Math.min(100,post*2.1));
+ var total=Math.round(speedComp*0.3+romComp*0.3+irreg*0.2+postureComp*0.2);
+ return{total:Math.max(0,Math.min(100,total)),
+   components:{speed:Math.round(speedComp),rom:Math.round(romComp),irregularity:Math.round(irreg),posture:Math.round(postureComp)}};
+}
+function renderMetrics(){
+ var m=$("metrics");if(!m||!T)return;
+ var ex=exById(T.exerciseId),st=sessionStats();
+ var target=Number(($("repTarget")||{}).value)||12;
+ var jointLab=ex.limb==="arm"?(ex.kind==="elbow"?"Elbow angle":"Shoulder angle"):(ex.kind==="knee"?"Knee angle":"Hip angle");
+ var jointVal=st.lastAng?(ex.limb==="arm"?(ex.kind==="elbow"?st.lastAng.elbow:st.lastAng.shoulder):(ex.kind==="knee"?st.lastAng.knee:st.lastAng.hip)):null;
+ function met(lab,val,sub){return '<div class="metric"><div class="lab">'+lab+'</div><div class="val">'+val+'</div><div class="small mut">'+sub+"</div></div>";}
+ m.innerHTML=
+  met(jointLab,jointVal==null?"—":Math.round(jointVal)+"°",esc(T.side)+" "+ex.limb+" · live")
+ +met("Range of motion",st.rom==null?"—":Math.round(st.rom)+"°","Target ≈ "+ex.targetROM+"°")
+ +met("Repetitions",T.reps.length+" / "+target,T.partials+" partial attempt"+(T.partials===1?"":"s"))
+ +met("Movement speed",st.avgSpeed==null?"—":Math.round(st.avgSpeed)+"°/s","Average angular speed")
+ +met("Consistency",st.consistency==null?"—":Math.round(st.consistency)+"%","Rep-to-rep similarity")
+ +met("Session time",fmtElapsed(),"Target "+(Number(($("durTarget")||{}).value)||5)+" min")
+ +met("Mode",T.mode==="demo"?"Demo":T.mode==="video"?"Video":"Webcam",T.mode==="demo"?"DEMO DATA — simulated":"Real movement")
+ +met("Exercise",esc(ex.name.split("(")[0].trim()),esc(ex.group));
+}
+function fmtElapsed(){
+ if(!T||!T.startedAt)return "0:00";
+ var ms=T.elapsedBefore+(T.running&&!T.paused?Date.now()-T.startedAt:0);
+ var s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+}
+function renderFatigue(){
+ var box=$("fatigueBox");if(!box||!T)return;
+ var f=fatigueCalc();
+ if(!f){
+   box.innerHTML='<p class="mut" style="margin:4px 0"><b>Collecting data…</b> Complete at least 3 full repetitions so the fatigue indicator can be calculated. Until then it shows “Insufficient data” rather than a misleading zero.</p>'
+   +'<div class="bar"><i style="width:4%"></i></div>';
+   return;
+ }
+ var cls=f.total<35?"":f.total<65?"amber":"red";
+ var lab=f.total<35?"Low":f.total<65?"Moderate":"High";
+ function comp(name,val,desc){
+   return '<div class="comp"><span><b>'+name+'</b></span><span class="bar '+(val<35?"":val<65?"amber":"red")+'"><i style="width:'+val+'%"></i></span><span>'+val+"</span></div>"
+   +'<div class="tiny mut" style="margin:-3px 0 6px 160px">'+desc+"</div>";
+ }
+ box.innerHTML='<div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap"><span style="font-size:2.4rem;font-weight:800;color:var(--navy)">'+f.total+'/100</span>'+fatigueBadge(f.total)
+ +'<span class="small mut">Experimental indicator from movement &amp; posture — not a medical diagnosis.</span></div>'
+ +'<div class="bar '+cls+'" style="margin:8px 0 14px"><i style="width:'+f.total+'%"></i></div>'
+ +comp("Speed reduction",f.components.speed,"Repetitions slowing down, and tempo vs the exercise reference.")
+ +comp("ROM reduction",f.components.rom,"Movement range shrinking, and range vs the exercise target.")
+ +comp("Irregularity",f.components.irregularity,"Variation in repetition timing and amplitude.")
+ +comp("Posture / head droop",f.components.posture,"Shoulder tilt and head position during the session.");
+}
+function endSession(save){
+ if(!T.running&&!save)return;
+ var u=currentUser(),ex=exById(T.exerciseId),st=sessionStats(),f=fatigueCalc();
+ var durSec=Math.round((T.elapsedBefore+(T.paused?0:Date.now()-T.startedAt))/1000);
+ var wasDemo=T.mode==="demo",mode=T.mode;
+ stopAllMedia();renderTrackBtns();
+ if(!save){trackMsg('<div class="note">Session discarded. Nothing was saved.</div>');resetSessionData();renderMetrics();renderFatigue();return;}
+ if(T.samples.length<10&&T.reps.length===0){
+   trackMsg('<div class="err">Not enough movement was captured to save a session. Make sure your '+(ex.limb==="arm"?"arm":"leg")+' is visible in the frame and try again.</div>');
+   return;
+ }
+ var session={id:uid("S"),patientId:u.id,exerciseId:ex.id,exerciseName:ex.name,group:ex.group,limb:ex.limb,
+   side:T.side,mode:mode,startedAt:Date.now()-durSec*1000,durationSec:durSec,
+   reps:T.reps.length,partials:T.partials,repTarget:Number(($("repTarget")||{}).value)||12,
+   rom:st.rom!=null?Math.round(st.rom):null,avgSpeed:st.avgSpeed!=null?Math.round(st.avgSpeed):null,
+   consistency:st.consistency!=null?Math.round(st.consistency):null,
+   fatigue:f?f.total:null,components:f?f.components:null,
+   problemArea:u.problemArea,problemSide:u.problemSide,problemType:u.problemType};
+ DB.sessions.push(session);saveDB();T.saved=true;
+ trackMsg('<div class="ok"><b>Session saved.</b> '+(wasDemo?'<span class="badge b-demo">DEMO DATA</span> ':"")+esc(ex.name)+" · "+session.reps+" reps · ROM "+(session.rom!=null?session.rom+"°":"—")+" · Fatigue "+(session.fatigue!=null?session.fatigue+"/100":"insufficient data")
+ +'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn teal sm" onclick="openReportFor(\''+session.id+'\')">View AI Report</button><button class="btn ghost sm" onclick="go(\'dashboard\')">Go to Dashboard</button></div></div>');
+ toast("Session saved.");
+ resetSessionData();renderMetrics();renderFatigue();
+}
+/* --- Exercise guide loop --- */
+function startGuideLoop(){
+ var cv=$("guideCv");if(!cv)return;
+ var tick=function(){
+   if(!$("guideCv"))return;
+   var now=Date.now();
+   if(T.guidePlaying&&T.guideLast)T.guidePhase=(T.guidePhase+(now-T.guideLast)/3600*T.guideSpeed)%1;
+   T.guideLast=now;
+   drawGuide(cv,exById(T.exerciseId),T.side,T.guidePhase);
+   var cue=$("guideCue");if(cue)cue.textContent=cueAt(T.guidePhase);
+   requestAnimationFrame(tick);
+ };
+ tick();
+}
+function toggleGuide(){T.guidePlaying=!T.guidePlaying;$("guidePlayBtn").textContent=T.guidePlaying?"Pause guide":"Play guide";}
+function setGuideSpeed(s){T.guideSpeed=s;document.querySelectorAll("[data-gs]").forEach(function(b){b.classList.toggle("sel",Number(b.getAttribute("data-gs"))===s);});}
+/* ============ History / Analytics ============ */
+function pageHistory(u){
+ var sessions=mySessions(u.id);
+ $("main").innerHTML="<h1>Session History</h1>"
+ +'<p class="mut" style="margin-top:0">'+sessions.length+" session"+(sessions.length===1?"":"s")+" recorded in this browser. Demo sessions are flagged DEMO DATA.</p>"
+ +'<section class="card">'+(sessions.length?sessionRows(sessions):'<p class="mut">No sessions yet. <a href="#" onclick="event.preventDefault();go(\'tracking\')">Start your first session</a>.</p>')+"</section>";
+}
+function pageAnalytics(u){
+ var sessions=mySessions(u.id).slice().reverse();
+ var f=(viewArg&&viewArg.filter)||"all";
+ var filtered=sessions.filter(function(s){return f==="all"||(f==="demo"?s.mode==="demo":s.mode!=="demo");});
+ function pts(get){return filtered.filter(function(s){return get(s)!=null;}).map(function(s){return{x:fmtDate(s.startedAt).replace(/ \d{4}$/,""),y:get(s)};});}
+ $("main").innerHTML="<h1>Progress Analytics</h1>"
+ +'<p class="mut" style="margin-top:0">Trends across your sessions in this browser.</p>'
+ +'<div class="seg" style="max-width:480px;margin-bottom:16px">'
+ +[["all","All sessions"],["real","Real (camera/video)"],["demo","Demo"]].map(function(o){
+   return '<button class="'+(f===o[0]?"sel":"")+'" onclick="go(\'analytics\',{filter:\''+o[0]+'\'})">'+o[1]+"</button>";}).join("")+"</div>"
+ +'<div class="grid g2">'
+ +'<section class="card"><h2>Fatigue score</h2>'+lineChart(pts(function(s){return s.fatigue;}),"#d97706","Fatigue")+"</section>"
+ +'<section class="card"><h2>Range of motion (°)</h2>'+lineChart(pts(function(s){return s.rom;}),"#123a63","ROM")+"</section>"
+ +'<section class="card"><h2>Movement speed (°/s)</h2>'+lineChart(pts(function(s){return s.avgSpeed;}),"#0d9488","Speed")+"</section>"
+ +'<section class="card"><h2>Repetitions per session</h2>'+barChart(filtered.map(function(s){return{x:fmtDate(s.startedAt).replace(/ \d{4}$/,""),y:s.reps||0};}),"#14b8a6","Reps")+"</section>"
+ +"</div>"
+ +(filtered.length?"":'<p class="note" style="margin-top:16px">No sessions in this filter yet.</p>');
+}
+
+/* ============ AI Reports ============ */
+function reportData(session,patient){
+ var prev=DB.sessions.filter(function(s){return s.patientId===patient.id&&s.startedAt<session.startedAt;})
+   .sort(function(a,b){return b.startedAt-a.startedAt;})[0]||null;
+ var lines=[];
+ if(session.mode==="demo")lines.push("This report is based on DEMO DATA (simulated movement) and is for exploring the system only.");
+ if(session.fatigue==null)lines.push("Too few complete repetitions were captured to calculate a reliable fatigue indicator for this session.");
+ else if(session.fatigue<35)lines.push("Movement fatigue stayed low ("+session.fatigue+"/100). Speed and range of motion were maintained well across the session.");
+ else if(session.fatigue<65)lines.push("Moderate movement fatigue was detected ("+session.fatigue+"/100). Some slowing or reduction in range appeared as the session progressed.");
+ else lines.push("High movement fatigue was detected ("+session.fatigue+"/100). Consider shorter sets, longer rests, and discussing the load with your therapist.");
+ if(session.rom!=null)lines.push("Maximum range of motion reached "+session.rom+"° during "+session.exerciseName+" with the "+session.side+" "+session.limb+".");
+ lines.push("Completed "+session.reps+" of "+session.repTarget+" target repetitions"+(session.partials?" with "+session.partials+" partial attempt"+(session.partials===1?"":"s"):"")+".");
+ if(prev&&prev.fatigue!=null&&session.fatigue!=null){
+   var d=session.fatigue-prev.fatigue;
+   lines.push("Compared with the previous session ("+fmtDate(prev.startedAt)+", fatigue "+prev.fatigue+"/100), fatigue "+(d===0?"was unchanged":d<0?"improved by "+Math.abs(d)+" points":"increased by "+d+" points")+".");
+ }
+ if(prev&&prev.rom!=null&&session.rom!=null){
+   var dr=session.rom-prev.rom;
+   lines.push("Range of motion "+(dr===0?"matched the previous session":dr>0?"increased by "+dr+"° vs the previous session":"decreased by "+Math.abs(dr)+"° vs the previous session")+".");
+ }
+ var recs=[];
+ if(session.fatigue!=null&&session.fatigue>=65)recs.push("Reduce repetitions per set and add rest breaks; stop if pain increases.");
+ else if(session.fatigue!=null&&session.fatigue>=35)recs.push("Keep the same exercise level and focus on slow, controlled lowering phases.");
+ else recs.push("Progress gradually — small increases in repetitions or range, as advised by your therapist.");
+ recs.push("Warm up gently before the session and keep the full "+session.limb+" visible to the camera for accurate tracking.");
+ recs.push("Share this report with your therapist from the dashboard so they can review your trend.");
+ return{prev:prev,summary:lines.join(" "),recommendations:recs};
+}
+function openReportFor(sessionId){go("report",{sessionId:sessionId});}
+function pageReports(u){
+ var sessions,ownerNote="";
+ if(u.role==="therapist"){
+   var sharedIds=DB.shares.filter(function(s){return s.therapistId===u.id;}).map(function(s){return s.patientId;});
+   sessions=DB.sessions.filter(function(s){return sharedIds.indexOf(s.patientId)>=0;}).sort(function(a,b){return b.startedAt-a.startedAt;});
+   ownerNote="Reports from patients who shared with you.";
+ }else{sessions=mySessions(u.id);ownerNote="Instant reports generated from your stored movement measurements.";}
+ $("main").innerHTML="<h1>AI Reports</h1><p class=\"mut\" style=\"margin-top:0\">"+ownerNote+"</p>"
+ +'<section class="card">'+(sessions.length?sessions.map(function(s){
+     var p=DB.users.find(function(x){return x.id===s.patientId;});
+     var saved=DB.reports.some(function(r){return r.sessionId===s.id;});
+     return '<div class="rowline"><div class="grow"><b>'+esc(s.exerciseName)+"</b> "+modeBadge(s)+(saved?' <span class="badge b-navy">Saved report</span>':"")
+     +'<div class="small mut">'+(u.role==="therapist"&&p?esc(p.name)+" · ":"")+fmtDT(s.startedAt)+" · "+s.reps+" reps · ROM "+(s.rom!=null?s.rom+"°":"—")+"</div></div>"
+     +fatigueBadge(s.fatigue)+'<button class="btn ghost sm" onclick="openReportFor(\''+s.id+'\')">View Report</button></div>';
+   }).join(""):'<p class="mut">No sessions yet, so no reports. Complete a tracking session and its report appears here instantly.</p>')+"</section>";
+}
+function pageReportDetail(u){
+ var s=DB.sessions.find(function(x){return x.id===(viewArg&&viewArg.sessionId);});
+ if(!s){$("main").innerHTML='<div class="err">Report not found.</div>';return;}
+ var allowed=s.patientId===u.id||DB.shares.some(function(sh){return sh.patientId===s.patientId&&sh.therapistId===u.id;});
+ if(!allowed){$("main").innerHTML='<div class="err">This report is private. It can be viewed only by the patient, or by a therapist the patient shared with.</div>';return;}
+ var patient=DB.users.find(function(x){return x.id===s.patientId;})||u;
+ var rd=reportData(s,patient);
+ var saved=DB.reports.find(function(r){return r.sessionId===s.id;});
+ var comp=s.components?Object.keys(s.components).map(function(k){
+   var names={speed:"Speed reduction",rom:"ROM reduction",irregularity:"Irregularity",posture:"Posture / head droop"};
+   var v=s.components[k];
+   return '<div class="comp"><span><b>'+names[k]+'</b></span><span class="bar '+(v<35?"":v<65?"amber":"red")+'"><i style="width:'+v+'%"></i></span><span>'+v+"</span></div>";}).join("")
+   :'<p class="mut">Insufficient data for a component breakdown in this session.</p>';
+ $("main").innerHTML='<button class="btn ghost sm noprint" onclick="go(\'reports\')">← All reports</button>'
+ +'<section class="card" style="margin-top:14px" id="reportSheet">'
+ +'<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start"><div><h1 style="font-size:1.45rem">RehabSense AI — Session Report</h1>'
+ +'<p class="mut" style="margin:0">'+fmtDT(s.startedAt)+" · "+esc(s.exerciseName)+" "+modeBadge(s)+"</p></div>"+fatigueBadge(s.fatigue)+"</div>"
+ +'<h2 style="margin-top:22px">Patient</h2><dl class="kv">'
+ +"<dt>Name</dt><dd>"+esc(patient.name)+" ("+esc(patient.code)+")</dd>"
+ +(patient.age?"<dt>Age / gender</dt><dd>"+patient.age+(patient.gender?" · "+esc(patient.gender):"")+"</dd>":"")
+ +"<dt>Problem area</dt><dd>"+esc(problemText(patient))+(patient.problemNote?" — "+esc(patient.problemNote):"")+"</dd>"
+ +"<dt>Exercise</dt><dd>"+esc(s.exerciseName)+" · "+esc(s.side)+" "+esc(s.limb)+" · "+esc(s.group)+"</dd>"
+ +"<dt>Mode</dt><dd>"+(s.mode==="demo"?"Demo Mode (DEMO DATA)":s.mode==="video"?"Recorded video":"Live webcam")+" · on-device processing</dd></dl>"
+ +'<h2 style="margin-top:22px">Measurements</h2><div class="grid g4">'
+ +statCard("Fatigue score",s.fatigue==null?"—":s.fatigue+"/100",s.fatigue==null?"Insufficient data":s.fatigue<35?"Low":s.fatigue<65?"Moderate":"High")
+ +statCard("Range of motion",s.rom==null?"—":s.rom+"°","Maximum this session")
+ +statCard("Repetitions",s.reps+" / "+s.repTarget,s.partials+" partial attempts")
+ +statCard("Avg speed",s.avgSpeed==null?"—":s.avgSpeed+"°/s","Consistency "+(s.consistency==null?"—":s.consistency+"%"))
+ +"</div>"
+ +'<h2 style="margin-top:22px">Fatigue breakdown</h2>'+comp
+ +'<h2 style="margin-top:22px">Summary</h2><p>'+esc(rd.summary)+"</p>"
+ +(rd.prev?'<h2 style="margin-top:22px">Previous session comparison</h2><p class="mut">'+fmtDT(rd.prev.startedAt)+" · "+esc(rd.prev.exerciseName)+" · fatigue "+(rd.prev.fatigue==null?"—":rd.prev.fatigue+"/100")+" · ROM "+(rd.prev.rom==null?"—":rd.prev.rom+"°")+" · "+rd.prev.reps+" reps</p>":"")
+ +'<h2 style="margin-top:22px">Recommendations</h2><ul>'+rd.recommendations.map(function(r){return "<li>"+esc(r)+"</li>";}).join("")+"</ul>"
+ +'<p class="note">Fatigue is an experimental indicator estimated from movement and posture only (facial expression is not measured). It does not replace clinical assessment. Raw video was not uploaded or stored.</p>'
+ +"</section>"
+ +'<div class="noprint" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">'
+ +(saved?'<span class="badge b-real" style="align-self:center">Report saved '+fmtDate(saved.savedAt)+"</span>"
+        :'<button class="btn teal" onclick="saveReport(\''+s.id+'\')">Generate &amp; Save Report</button>')
+ +'<button class="btn" onclick="downloadPDF(\''+s.id+'\')">Download PDF</button>'
+ +'<button class="btn ghost" onclick="printView()">Print view</button></div>';
+}
+function saveReport(sessionId){
+ if(!DB.reports.some(function(r){return r.sessionId===sessionId;})){
+   DB.reports.push({id:uid("R"),sessionId:sessionId,savedAt:Date.now()});saveDB();
+ }
+ toast("Report saved.");render();
+}
+/* --- Real client-side PDF (hand-built, no library) --- */
+function pdfEscape(t){return String(t).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)").replace(/[^\x20-\x7E]/g,"-");}
+function wrapText(t,n){var words=String(t).split(/\s+/),lines=[],cur="";
+ words.forEach(function(w){if((cur+" "+w).trim().length>n){lines.push(cur.trim());cur=w;}else cur+=" "+w;});
+ if(cur.trim())lines.push(cur.trim());return lines;}
+function downloadPDF(sessionId){
+ var s=DB.sessions.find(function(x){return x.id===sessionId;});if(!s)return;
+ var patient=DB.users.find(function(x){return x.id===s.patientId;})||{name:"Patient",code:""};
+ var rd=reportData(s,patient);
+ var L=[];
+ L.push(["RehabSense AI - Session Report",20,1]);
+ L.push([fmtDT(s.startedAt)+"  |  "+s.exerciseName+(s.mode==="demo"?"  |  DEMO DATA":""),11,0]);
+ L.push(["",11,0]);L.push(["Patient",14,1]);
+ L.push(["Name: "+patient.name+" ("+patient.code+")",11,0]);
+ if(patient.age)L.push(["Age: "+patient.age+(patient.gender?"  Gender: "+patient.gender:""),11,0]);
+ L.push(["Problem area: "+problemText(patient),11,0]);
+ L.push(["Exercise: "+s.exerciseName+" - "+s.side+" "+s.limb+" ("+s.group+")",11,0]);
+ L.push(["Mode: "+(s.mode==="demo"?"Demo Mode (DEMO DATA)":s.mode==="video"?"Recorded video":"Live webcam")+" - on-device processing",11,0]);
+ L.push(["",11,0]);L.push(["Measurements",14,1]);
+ L.push(["Fatigue score: "+(s.fatigue==null?"Insufficient data":s.fatigue+"/100"),11,0]);
+ L.push(["Range of motion: "+(s.rom==null?"-":s.rom+" degrees"),11,0]);
+ L.push(["Repetitions: "+s.reps+" / "+s.repTarget+"  (partial attempts: "+s.partials+")",11,0]);
+ L.push(["Average speed: "+(s.avgSpeed==null?"-":s.avgSpeed+" deg/s")+"  Consistency: "+(s.consistency==null?"-":s.consistency+"%"),11,0]);
+ if(s.components){L.push(["",11,0]);L.push(["Fatigue breakdown",14,1]);
+   L.push(["Speed reduction: "+s.components.speed+"   ROM reduction: "+s.components.rom,11,0]);
+   L.push(["Irregularity: "+s.components.irregularity+"   Posture/head droop: "+s.components.posture,11,0]);}
+ L.push(["",11,0]);L.push(["Summary",14,1]);
+ wrapText(rd.summary,92).forEach(function(t){L.push([t,11,0]);});
+ L.push(["",11,0]);L.push(["Recommendations",14,1]);
+ rd.recommendations.forEach(function(r){wrapText("- "+r,92).forEach(function(t){L.push([t,11,0]);});});
+ L.push(["",11,0]);
+ wrapText("Fatigue is an experimental indicator estimated from movement and posture only (facial expression is not measured). It does not replace clinical assessment. Raw video was not uploaded or stored.",92).forEach(function(t){L.push([t,9,0]);});
+ L.push(["",11,0]);L.push(["RehabSense AI - Tele-Rehabilitation",10,1]);
+ var content="BT\n",y=790;
+ L.forEach(function(line){
+   var size=line[1];y-=size+7;
+   content+="/F"+(line[2]?"2":"1")+" "+size+" Tf 48 "+y+" Td ("+pdfEscape(line[0])+") Tj -48 -"+y+" Td\n";
+ });
+ content+="ET";
+ var objs=[];
+ objs.push("<< /Type /Catalog /Pages 2 0 R >>");
+ objs.push("<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+ objs.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>");
+ objs.push("<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");
+ objs.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+ objs.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+ var pdf="%PDF-1.4\n",offsets=[];
+ objs.forEach(function(o,i){offsets.push(pdf.length);pdf+=(i+1)+" 0 obj\n"+o+"\nendobj\n";});
+ var xref=pdf.length;
+ pdf+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n";
+ offsets.forEach(function(o){pdf+=String(o).padStart(10,"0")+" 00000 n \n";});
+ pdf+="trailer\n<< /Size "+(objs.length+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+ var blob=new Blob([pdf],{type:"application/pdf"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="RehabSense-Report-"+s.id+".pdf";document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+ toast("PDF downloaded.");
+}
+
+/* ============ Profile / Privacy ============ */
+function pageProfile(u){
+ chipState.area=u.problemArea||"";chipState.side=u.problemSide||"";chipState.ptype=u.problemType||"";
+ $("main").innerHTML="<h1>Patient Profile</h1>"
+ +'<section class="card"><div id="profMsg"></div>'
+ +'<label class="fl" for="pfName">Full name</label><input type="text" id="pfName" value="'+esc(u.name)+'">'
+ +'<label class="fl" for="pfEmail">Email</label><input type="email" id="pfEmail" value="'+esc(u.email)+'" disabled>'
+ +'<div class="grid g2" style="gap:0 14px"><div><label class="fl" for="pfAge">Age</label><input type="number" id="pfAge" min="1" max="120" value="'+(u.age||"")+'"></div>'
+ +'<div><label class="fl" for="pfGender">Gender</label><select id="pfGender"><option value="">Select</option>'
+ +["Female","Male","Other","Prefer not to say"].map(function(g){return '<option'+(u.gender===g?" selected":"")+">"+g+"</option>";}).join("")+"</select></div></div>"
+ +chipGroup("area","Where is the problem?",["Hand/Arm","Shoulder","Elbow","Leg","Knee","Other"])
+ +chipGroup("side","Which side?",["Right","Left","Both"])
+ +chipGroup("ptype","What is the problem?",["Weakness","Pain","Stiffness","Limited movement","Other"])
+ +'<label class="fl" for="pfNote">Note (optional)</label><textarea id="pfNote" rows="2">'+esc(u.problemNote||"")+"</textarea>"
+ +'<button class="btn teal" style="margin-top:18px" onclick="saveProfile()">Save Profile</button></section>'
+ +'<section class="card" style="margin-top:16px"><h2>Change password</h2><div id="pwMsg"></div>'
+ +pwField("pfPwOld","Current password","Current password")
+ +pwField("pfPwNew","New password","At least 6 characters")
+ +'<button class="btn" style="margin-top:16px" onclick="changePassword()">Change Password</button></section>';
+}
+function saveProfile(){
+ var u=currentUser();
+ u.name=$("pfName").value.trim()||u.name;
+ u.age=$("pfAge").value?Number($("pfAge").value):null;
+ u.gender=$("pfGender").value;
+ if(chipState.area)u.problemArea=chipState.area;
+ if(chipState.side)u.problemSide=chipState.side;
+ if(chipState.ptype)u.problemType=chipState.ptype;
+ u.problemNote=$("pfNote").value.trim();
+ saveDB();toast("Profile saved.");render();
+}
+async function changePassword(){
+ var u=currentUser();
+ if(u.pwHash!==await hashPw($("pfPwOld").value)){$("pwMsg").innerHTML='<div class="err">Current password is incorrect.</div>';return;}
+ if($("pfPwNew").value.length<6){$("pwMsg").innerHTML='<div class="err">New password must be at least 6 characters.</div>';return;}
+ u.pwHash=await hashPw($("pfPwNew").value);saveDB();
+ $("pwMsg").innerHTML='<div class="ok">Password changed.</div>';toast("Password changed.");
+}
+function pagePrivacy(u){
+ $("main").innerHTML="<h1>Privacy Settings</h1>"
+ +'<section class="card"><h2>How your data is handled</h2>'
+ +'<p class="mut">Pose estimation runs <b>locally in your browser</b>. Raw video is never uploaded or stored — only numeric movement measurements (angles, repetitions, fatigue components) are saved. Accounts and records are stored locally in this browser, on this device, and passwords are stored only as secure hashes.</p></section>'
+ +(u.role==="patient"?'<div style="margin-top:16px">'+shareCardHTML(u)+"</div>":"")
+ +'<section class="card" style="margin-top:16px"><h2>Change password</h2><div id="pwMsg"></div>'
+ +pwField("pfPwOld","Current password","Current password")
+ +pwField("pfPwNew","New password","At least 6 characters")
+ +'<button class="btn" style="margin-top:16px" onclick="changePassword()">Change Password</button></section>'
+ +'<section class="card" style="margin-top:16px"><h2>Your data on this device</h2>'
+ +(u.role==="patient"?'<p class="mut">Clearing removes your sessions and saved reports from this browser. Your account stays.</p><button class="btn danger" onclick="clearMyData()">Clear my sessions &amp; reports</button>':"")
+ +'<p class="mut" style="margin-top:16px">Deleting your account removes your account'+(u.role==="patient"?", sessions, reports and sharing":"")+' from this browser permanently.</p>'
+ +'<button class="btn danger" onclick="deleteAccount()">Delete my account</button></section>';
+}
+function clearMyData(){
+ var u=currentUser();
+ confirmAction("Clear all your sessions and reports from this browser?",function(){
+ var ids=DB.sessions.filter(function(s){return s.patientId===u.id;}).map(function(s){return s.id;});
+ DB.sessions=DB.sessions.filter(function(s){return s.patientId!==u.id;});
+ DB.reports=DB.reports.filter(function(r){return ids.indexOf(r.sessionId)<0;});
+ saveDB();toast("Your sessions and reports were cleared.");render();
+ });
+}
+function deleteAccount(){
+ var u=currentUser();
+ confirmAction("Delete your account and all its local data permanently?",function(){
+ var ids=DB.sessions.filter(function(s){return s.patientId===u.id;}).map(function(s){return s.id;});
+ DB.sessions=DB.sessions.filter(function(s){return s.patientId!==u.id;});
+ DB.reports=DB.reports.filter(function(r){return ids.indexOf(r.sessionId)<0;});
+ DB.shares=DB.shares.filter(function(s){return s.patientId!==u.id&&s.therapistId!==u.id;});
+ DB.users=DB.users.filter(function(x){return x.id!==u.id;});
+ saveDB();setCurrent(null);authMode="signup";render();toast("Account deleted.");
+ });
+}
+function confirmAction(msg,onYes){
+ $("overlay").innerHTML='<div class="modal"><div class="sheet" style="max-width:440px"><h2>Are you sure?</h2><p class="mut">'+esc(msg)+'</p><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn danger" id="confirmYes">Yes, continue</button></div></div></div>';
+ $("confirmYes").onclick=function(){closeModal();onYes();};
+}
+function closeModal(){$("overlay").innerHTML="";}
+function printView(){
+ var sheet=$("reportSheet");if(!sheet)return;
+ $("overlay").innerHTML='<div class="modal"><div class="sheet"><div class="noprint" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px"><b>Print view</b><span class="small mut">Use your browser menu / Ctrl+P (or Share → Print on phone) to print or save this report.</span><button class="btn ghost sm" onclick="closeModal()">Close</button></div>'+sheet.innerHTML+"</div></div>";
+}
+
+/* ============ Therapist ============ */
+function sharedPatients(u){
+ var ids=DB.shares.filter(function(s){return s.therapistId===u.id;}).map(function(s){return s.patientId;});
+ return DB.users.filter(function(x){return ids.indexOf(x.id)>=0;});
+}
+function pagePatients(u){
+ var patients=sharedPatients(u);
+ $("main").innerHTML="<h1>Dashboard</h1>"
+ +'<p class="mut" style="margin-top:0">Welcome, '+esc(u.name)+". Patients appear here only after they tap <b>Share</b> next to your name in their RehabSense AI dashboard.</p>"
+ +'<div class="grid g3">'
+ +statCard("Patients sharing with you",patients.length,"Consent-based access")
+ +statCard("Total sessions",patients.reduce(function(a,p){return a+mySessions(p.id).length;},0),"Across your patients")
+ +statCard("Reports available",DB.reports.filter(function(r){return DB.sessions.some(function(s){return s.id===r.sessionId&&patients.some(function(p){return p.id===s.patientId;});});}).length,"Saved by patients")
+ +"</div>"
+ +'<section class="card" style="margin-top:16px"><h2>Patients</h2>'
+ +(patients.length?patients.map(function(p){
+     var ss=mySessions(p.id),latest=ss[0];
+     var scored=ss.filter(function(s){return s.fatigue!=null;});
+     var avg=scored.length?scored.reduce(function(a,s){return a+s.fatigue;},0)/scored.length:null;
+     return '<div class="rowline"><div class="grow"><b>'+esc(p.name)+'</b><div class="small mut">'+esc(p.code)+" · "+esc(problemText(p))+" · "+ss.length+" session"+(ss.length===1?"":"s")
+     +(latest?" · last "+fmtDate(latest.startedAt)+(latest.rom!=null?" · latest ROM "+latest.rom+"°":""):" · no sessions yet")+"</div></div>"
+     +fatigueBadge(avg)+'<button class="btn sm" onclick="go(\'patient\',{patientId:\''+p.id+'\'})">View Patient</button></div>';
+   }).join("")
+  :'<div class="note"><b>No patients yet.</b> Ask your patient to log in as a Patient, open their Dashboard, and tap <b>Share</b> next to your name ('+esc(u.name)+') in “Share with therapist”. They will appear here immediately — patients are never shown without their consent.</div>')
+ +"</section>";
+}
+function pagePatientDetail(u){
+ var p=DB.users.find(function(x){return x.id===(viewArg&&viewArg.patientId);});
+ if(!p||!DB.shares.some(function(s){return s.patientId===p.id&&s.therapistId===u.id;})){
+   $("main").innerHTML='<div class="err">This patient has not shared their data with you.</div>';return;
+ }
+ var ss=mySessions(p.id),chrono=ss.slice().reverse();
+ var trend=chrono.filter(function(s){return s.fatigue!=null;}).map(function(s){return{x:fmtDate(s.startedAt).replace(/ \d{4}$/,""),y:s.fatigue};});
+ $("main").innerHTML='<button class="btn ghost sm" onclick="go(\'patients\')">← All patients</button>'
+ +"<h1 style=\"margin-top:14px\">"+esc(p.name)+"</h1>"
+ +'<p class="mut" style="margin-top:0">'+esc(p.code)+(p.age?" · Age "+p.age:"")+(p.gender?" · "+esc(p.gender):"")+" · "+esc(p.email)+"</p>"
+ +'<p><span class="badge b-navy">Problem area: '+esc(problemText(p))+"</span>"+(p.problemNote?' <span class="small mut">'+esc(p.problemNote)+"</span>":"")+"</p>"
+ +'<div class="grid g2"><section class="card"><h2>Fatigue trend</h2>'+lineChart(trend,"#d97706","Fatigue trend")+"</section>"
+ +'<section class="card"><h2>Range of motion</h2>'+lineChart(chrono.filter(function(s){return s.rom!=null;}).map(function(s){return{x:fmtDate(s.startedAt).replace(/ \d{4}$/,""),y:s.rom};}),"#123a63","ROM trend")+"</section></div>"
+ +'<section class="card" style="margin-top:16px"><h2>Sessions &amp; reports</h2>'
+ +(ss.length?sessionRows(ss):'<p class="mut">This patient has not completed any sessions yet.</p>')+"</section>";
+}
+
+/* ============ Init ============ */
+render();
+</script>
+</body>
+</html>
