@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sherin-cmd.github.io/rehabsense-ai/sitemap.xml

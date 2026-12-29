@@ -5,8 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b2a4a'/%3E%3Cpath d='M12 55h18l8-24 14 42 9-18h27' fill='none' stroke='%232dd4bf' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>RehabSense AI — Tele-Rehabilitation</title>
-<meta name="description" content="RehabSense AI: privacy-preserving, markerless fatigue tracking for tele-rehabilitation. On-device pose estimation, joint angles, range of motion and explainable fatigue reports.">
+<title>RehabSense AI — Markerless Fatigue Tracking for Tele-Rehabilitation</title>
+<meta name="description" content="RehabSense AI by Sherin Infantia G is a privacy-preserving edge-AI tele-rehabilitation web app. It uses webcam-based markerless pose estimation for on-device fatigue tracking, measuring joint angles, range of motion, repetitions and movement consistency, with patient and therapist progress reports — no raw video is uploaded or stored.">
+<meta name="keywords" content="RehabSense AI, RehabSense AI Sherin Infantia, Sherin Infantia G, markerless fatigue tracking, tele-rehabilitation, privacy-preserving edge AI, pose estimation, MediaPipe Pose, physiotherapy, rehabilitation exercises, range of motion, fatigue indicator, patient therapist reports">
+<meta name="author" content="Sherin Infantia G">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0b2a4a">
+<link rel="canonical" href="https://sherin-cmd.github.io/rehabsense-ai/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RehabSense AI">
+<meta property="og:title" content="RehabSense AI — Markerless Fatigue Tracking for Tele-Rehabilitation">
+<meta property="og:description" content="Privacy-preserving edge-AI tele-rehabilitation by Sherin Infantia G: webcam markerless pose estimation, on-device fatigue tracking, and patient/therapist progress reports. No raw video is uploaded or stored.">
+<meta property="og:url" content="https://sherin-cmd.github.io/rehabsense-ai/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="RehabSense AI — Markerless Fatigue Tracking for Tele-Rehabilitation">
+<meta name="twitter:description" content="Privacy-preserving edge-AI tele-rehabilitation by Sherin Infantia G: webcam markerless pose estimation, on-device fatigue tracking, and patient/therapist progress reports.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "RehabSense AI",
+  "alternateName": "RehabSense AI — Markerless Fatigue Tracking for Tele-Rehabilitation",
+  "url": "https://sherin-cmd.github.io/rehabsense-ai/",
+  "applicationCategory": "HealthApplication",
+  "operatingSystem": "Any (web browser)",
+  "browserRequirements": "Requires JavaScript and a modern web browser; webcam optional for live tracking",
+  "description": "RehabSense AI is a privacy-preserving edge-AI tele-rehabilitation web application for markerless fatigue tracking. Using webcam-based pose estimation that runs entirely on-device, it measures joint angles, range of motion, repetitions, movement speed and consistency, and produces an explainable fatigue indicator with patient and therapist progress reports. Raw video is never uploaded or stored.",
+  "author": {
+    "@type": "Person",
+    "name": "Sherin Infantia G",
+    "url": "https://sherin-cmd.github.io/portfolio/"
+  },
+  "creator": {
+    "@type": "Person",
+    "name": "Sherin Infantia G"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "featureList": [
+    "Markerless fatigue tracking with webcam pose estimation",
+    "Privacy-preserving on-device processing — no raw video uploaded or stored",
+    "Arm, shoulder, elbow, leg and knee rehabilitation exercises",
+    "Joint angles, range of motion, repetitions and movement consistency",
+    "Explainable fatigue indicator",
+    "Patient and therapist progress reports"
+  ]
+}
+</script>
 <style>
 :root{--navy:#0b2a4a;--navy2:#123a63;--teal:#0d9488;--teal2:#14b8a6;--green:#e6f6f1;--bg:#f4f7f9;--card:#fff;--ink:#132433;--mut:#5d7183;--line:#dfe8ee;--amber:#b45309;--amberbg:#fef3c7;--red:#b91c1c;--redbg:#fef2f2;--radius:16px;--shadow:0 6px 24px rgba(11,42,74,.07)}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
@@ -124,7 +172,16 @@ td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app">
+  <!-- Static landing text: replaced by the app when JavaScript loads. Gives search engines real content to index. -->
+  <main style="max-width:760px;margin:0 auto;padding:48px 22px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#132433;line-height:1.6">
+    <h1 style="color:#0b2a4a;line-height:1.15">RehabSense AI — Markerless Fatigue Tracking for Tele-Rehabilitation</h1>
+    <p>RehabSense AI, developed by <strong>Sherin Infantia G</strong>, is a privacy-preserving edge-AI tele-rehabilitation web application. It uses your webcam and markerless pose estimation to track rehabilitation exercises for the arm, shoulder, elbow, leg and knee — measuring joint angles, range of motion, repetitions, movement speed and consistency, and producing an explainable fatigue indicator.</p>
+    <p>All processing happens on-device in your browser: raw video is never uploaded or stored, only numeric movement measurements are saved. Patients can follow guided exercises with an animated exercise guide beside the live camera view, review session history and progress analytics, and share their sessions and AI reports with their therapist, who can view patient progress from a therapist dashboard.</p>
+    <p>Log in or create a free patient or therapist account to start a live fatigue-tracking session, analyse a recorded video, or explore the app in Demo Mode.</p>
+  </main>
+</div>
+<noscript><p style="text-align:center;font-family:system-ui,sans-serif;padding:16px">RehabSense AI needs JavaScript enabled to run markerless fatigue tracking in your browser.</p></noscript>
 <div id="overlay"></div>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous"></script>
 <script>
@@ -274,8 +331,9 @@ function renderAuth(){
  clearTimers();
  var isLogin=authMode==="login";
  $("app").innerHTML='<div class="authwrap"><section class="authhero">'+brandHTML()
-  +'<h1 style="margin-top:34px">Markerless fatigue tracking for tele-rehabilitation</h1>'
-  +'<p>Privacy-preserving, on-device pose estimation that measures joint angles, range of motion, repetitions and movement fatigue — without uploading your video anywhere.</p>'
+  +'<h1 style="margin-top:34px">RehabSense AI — markerless fatigue tracking for tele-rehabilitation</h1>'
+  +'<p>RehabSense AI is a privacy-preserving edge-AI tele-rehabilitation app. Webcam-based markerless pose estimation runs entirely on-device to measure joint angles, range of motion, repetitions and movement fatigue for arm, shoulder, elbow, leg and knee exercises — with patient and therapist progress reports, and without uploading your video anywhere.</p>'
+  +'<p class="small" style="color:#9fc3cf;margin-top:2px">Developed by Sherin Infantia G</p>'
   +'<div class="herofeats">'
   +'<div>'+icon("shield")+'<span><b>Private by design.</b> Pose estimation runs locally in your browser; only numeric movement measurements are saved.</span></div>'
   +'<div>'+icon("cam")+'<span><b>Camera, video or demo.</b> Track live with your webcam, analyse a recorded video, or explore in Demo Mode.</span></div>'
